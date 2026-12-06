@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(dotnet add *)",
+      "Bash(dotnet build *)",
+      "Bash(python -I -c \"import json,sys; d=json.load\\(open\\(sys.argv[1],encoding='utf-8'\\)\\); print\\('parsed OK; top-level keys:', list\\(d\\)\\); print\\('round-trip equal:', json.loads\\(json.dumps\\(d,ensure_ascii=False\\)\\)==d\\)\" \"C:/Temp/claude/s/363935449908/scratchpad/olaf-bjornsson.json\")",
+      "PowerShell($p = 'C:\\\\Temp\\\\claude\\\\s\\\\363935449908\\\\scratchpad\\\\olaf-bjornsson.json'; $d = Get-Content $p -Raw -Encoding UTF8 | ConvertFrom-Json; \"parsed OK; top-level: \" + \\(\\($d.PSObject.Properties.Name\\) -join ', '\\); \"experience entries: \" + $d.experience.Count)",
+      "Bash(git ls-remote *)",
+      "Bash(git remote *)",
+      "Bash(git push *)",
+      "Bash(echo \"exit=$?\")",
+      "Bash(gh auth *)",
+      "Bash(cmd //c \"cmdkey /list\")",
+      "Bash(cd \"d:/AI/ResourceManager\" && head -15 ResourceManager/.gitignore; echo ...; grep -nE \"^\\(obj|bin|\\\\.vs\\)\" ResourceManager/.gitignore; echo \"---git dirs---\"; find \"d:/AI\" -maxdepth 4 -name \".git\" 2>/dev/null; echo \"---cat settings---\"; cat .claude/settings.json; echo; echo \"---csproj---\"; cat ResourceManager/ResourceManager.csproj)",
+      "Read(//d/AI/**)",
+      "Bash(git -C \"d:/AI/SwarmBot\" status)",
+      "Bash(gh repo *)"
+    ]
+  }
+}
