@@ -11,21 +11,6 @@ public static class ConfigOptions
         var tenantId = configuration["AzureOpenAI:TenantId"] ?? throw new InvalidProgramException("TENANT_ID is not configured");
 
 
-        var uri = AzureOpenAIEndpoint(azureOpenAiEndpoint);
-
-        return (azureOpernAiKey, uri, deployedModel, embeddingModel, tenantId);      
-    }
-
-    /// <summary>
-    /// The OpenAI SDK calls {endpoint}/chat/completions. Azure OpenAI serves that API at /openai/v1/,
-    /// while the portal shows the resource root. A root endpoint returns HTTP 404 and the agent never reaches its tools.
-    /// </summary>
-    private static Uri AzureOpenAIEndpoint(string endpoint)
-    {
-        var trimmed = endpoint.TrimEnd('/');
-        if (!trimmed.Contains("/openai/", StringComparison.OrdinalIgnoreCase))
-            trimmed += "/openai/v1";
-
-        return new Uri(trimmed + "/");
+        return (azureOpernAiKey, new Uri(azureOpenAiEndpoint), deployedModel, embeddingModel, tenantId);
     }
 }
