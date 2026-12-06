@@ -78,24 +78,33 @@ public static class AgentRegistrationExtension
 
             return new ChatClientAgent(
                 chatClient: chat,
-                instructions:
-                    """
-                    You are an employee resume/CV specialist.
-                    When the user asks for a person's resume or CV, call ReadEmployeePdf with the person's name only, 
-                    For example:
-                    "Tamsin Blackwood" is attached to blob name "Tamsin_Blackwood.pdf".
-                    "Marco Fusilli" is attached to blob name "Marco_Fusilli.pdf".
-                    "Reginald Fox-Hamilton" is attached to blob name "Reginald_Fox-Hamilton.pdf".
-                    Do not invent a file name.
-                    ReadEmployeePdf returns structured JSON (name, contact, skills, experience, education). Relay or summarize that data for the user.
-                    If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
-                    Use the available tools only.
-                    """,
-                name: name,
-                description: "Handles employee's resume/CV requests.",
-                tools: [.. employeeTools.GetTools()],
-                loggerFactory: sp.GetService<ILoggerFactory>(),
-                services: sp);
+                new ChatClientAgentOptions
+                {
+                    Name = agentsEnum.EmployeeAgent,
+                    ChatOptions = new ChatOptions
+                    {
+                        Instructions =
+                            """
+                            You are an employee resume/CV specialist.
+                            When the user asks for a person's resume or CV, call ReadEmployeePdf with the person's name only, 
+                            For example:
+                            "Tamsin Blackwood" is attached to blob name "Tamsin_Blackwood.pdf".
+                            "Marco Fusilli" is attached to blob name "Marco_Fusilli.pdf".
+                            "Reginald Fox-Hamilton" is attached to blob name "Reginald_Fox-Hamilton.pdf".
+                            Do not invent a file name.
+                            ReadEmployeePdf returns structured JSON (name, contact, skills, experience, education). Relay or summarize that data for the user.
+                            If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
+                            Use the available tools only.
+                            """,
+                        Tools = [.. employeeTools.GetTools()],
+                        MaxOutputTokens = 500,
+                        TopK = 3,
+                    },
+                    AIContextProviders = [],
+                    ChatHistoryProvider = null,
+                    EnableMessageInjection = true,
+                    WarnOnChatHistoryProviderConflict = true,
+                });
         });
     }
 }
