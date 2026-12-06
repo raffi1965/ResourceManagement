@@ -154,4 +154,3 @@ public sealed class Education
     [JsonPropertyName("endYear")]
     public int EndYear { get; set; }
 }
-
