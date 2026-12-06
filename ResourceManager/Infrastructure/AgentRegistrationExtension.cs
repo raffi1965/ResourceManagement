@@ -99,6 +99,7 @@ public static class AgentRegistrationExtension
                         Tools = [.. employeeTools.GetTools()],
                         MaxOutputTokens = 500,
                         TopK = 3,
+                        Temperature = (float?)0.3,
                     },
                     AIContextProviders = [],
                     ChatHistoryProvider = null,
