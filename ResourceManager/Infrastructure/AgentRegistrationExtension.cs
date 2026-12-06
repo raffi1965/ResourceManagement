@@ -87,8 +87,8 @@ public static class AgentRegistrationExtension
                     "Marco Fusilli" is attached to blob name "Marco_Fusilli.pdf".
                     "Reginald Fox-Hamilton" is attached to blob name "Reginald_Fox-Hamilton.pdf".
                     Do not invent a file name.
-                    Reply with the resume text the tool returns.
-                    If the tool says nobody matched, say so and list the names it returned.
+                    ReadEmployeePdf returns structured JSON (name, contact, skills, experience, education). Relay or summarize that data for the user.
+                    If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
                     Use the available tools only.
                     """,
                 name: name,
