@@ -16,7 +16,8 @@
       "Bash(cd \"d:/AI/ResourceManager\" && head -15 ResourceManager/.gitignore; echo ...; grep -nE \"^\\(obj|bin|\\\\.vs\\)\" ResourceManager/.gitignore; echo \"---git dirs---\"; find \"d:/AI\" -maxdepth 4 -name \".git\" 2>/dev/null; echo \"---cat settings---\"; cat .claude/settings.json; echo; echo \"---csproj---\"; cat ResourceManager/ResourceManager.csproj)",
       "Read(//d/AI/**)",
       "Bash(git -C \"d:/AI/SwarmBot\" status)",
-      "Bash(gh repo *)"
+      "Bash(gh repo *)",
+      "Bash(cd \"d:/AI/ResourceManager/ResourceManager/AgentTools/Employee\" && sed -i -E 's/^public sealed class /public sealed record /; s/\\\\{ get; set; \\\\}/{ get; init; }/' EmployeeResume.cs && grep -nE \"record|init|set;\" EmployeeResume.cs | head -80)"
     ]
   }
 }
