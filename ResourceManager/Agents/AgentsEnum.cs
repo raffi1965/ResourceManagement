@@ -2,7 +2,8 @@
 
 public struct AgentsEnum
 {
-    public string EmployeeAgent => "EmployeeAgent";
-    public string VacancyAgent => "VacancyAgent";
     public string TriageAgent => "TriageAgent";
+    public string EmployeeAgent => "EmployeeAgent";
+    public string SalaryApproverAgent => "SalaryApproverAgent";
+    public string VacancyAgent => "VacancyAgent";
 }

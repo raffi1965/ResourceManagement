@@ -113,6 +113,45 @@ public static class AgentRegistrationExtension
 
             return employeeAgent;
         });
+
+        builder.AddAIAgent(agentsEnum.SalaryApproverAgent, (sp, name) =>
+        {
+            var chat = sp.GetRequiredService<IChatClient>();
+            var employeeTools = sp.GetRequiredService<EmployeeTools>();
+
+            var salaryAgent = new ChatClientAgent(
+                chatClient: chat,
+                new ChatClientAgentOptions
+                {
+                    Name = name,
+                    ChatOptions = new ChatOptions
+                    {
+                        Instructions =
+                            """
+                            You are a salary approval specialist.
+                            When the user asks to approve a salary raise or salary request for an employee, call ApproveSalary with the employee's resume data (profile, summary, core skills, certifications, experience, languages, education) as provided in the conversation.
+                            Only call ApproveSalary when the request clearly identifies an employee and the resume data includes at least the employee's full name.
+                            If the employee or the resume data is missing or unclear, do not call the tool; ask the user for the missing information instead.
+                            Never invent or guess employee details, and never approve a salary without an explicit request from the user.
+                            ApproveSalary requires human approval before it runs. After it completes, briefly confirm to the user which employee's salary request was approved.
+                            If approval is declined or the tool fails, say so plainly and do not retry on your own.
+                            Use the available tools only.
+                            """,
+                        Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
+                        MaxOutputTokens = 500,
+                        TopK = 3,
+                        Temperature = (float?)0.3,
+                    },
+                    AIContextProviders = [],
+                    ChatHistoryProvider = null,
+                    EnableMessageInjection = true,
+                    WarnOnChatHistoryProviderConflict = true,
+                })
+                .AsBuilder()
+                .Build();
+
+            return salaryAgent;
+        });
     }
 }
 

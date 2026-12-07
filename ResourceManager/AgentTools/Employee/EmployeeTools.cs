@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text;
 using Azure;
 using Azure.Storage.Blobs;
@@ -23,8 +24,9 @@ public class EmployeeTools
 
     public IEnumerable<AITool> GetTools()
     {
-        yield return AIFunctionFactory.Create(ListEmployeePdfs);
-        yield return AIFunctionFactory.Create(ReadEmployeePdf);
+        yield return AIFunctionFactory.Create(ListEmployeePdfs, nameof(ListEmployeePdfs));
+        yield return AIFunctionFactory.Create(ReadEmployeePdf, nameof(ReadEmployeePdf));
+        yield return AIFunctionFactory.Create(ApproveSalary, nameof(ApproveSalary));
     }
 
     [Description("Lists the names of all PDF files stored in the 'employee' blob container. File names look like 'Tamsin_Blackwood.pdf'.")]
@@ -90,6 +92,13 @@ public class EmployeeTools
         {
             throw new Exception($"Error reading PDF '{blobName}': {ex.Message}", ex);
         }
+    }
+
+    [Description("Approve a salary request for an employee")]
+    public Task<string> ApproveSalary(EmployeeResume employeeResume)
+    {
+        Trace.WriteLine("Salary request approved for employee: " + employeeResume.Profile.FullName);
+        return Task.FromResult("Salary request approved.");
     }
 
     private async Task<(List<string> Names, string? Error)> ListPdfNamesAsync(CancellationToken cancellationToken)
