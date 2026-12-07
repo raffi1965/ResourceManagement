@@ -108,7 +108,7 @@ public static class AgentRegistrationExtension
                     WarnOnChatHistoryProviderConflict = true,
                 })
                 .AsBuilder()
-                .Use(employeeMiddleware.HandleFunctionInvocationAsync)
+                .Use(employeeMiddleware.ToStructureOutput)
                 .Build();
 
             return employeeAgent;

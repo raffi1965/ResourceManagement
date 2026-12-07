@@ -10,7 +10,7 @@ public sealed class EmployeeMiddleware(IChatClient chatClient)
 
     private readonly IChatClient _chatClient = chatClient;
 
-    public async ValueTask<object?> HandleFunctionInvocationAsync(
+    public async ValueTask<object?> ToStructureOutput(
         AIAgent agent,
         FunctionInvocationContext context,
         Func<FunctionInvocationContext, CancellationToken, ValueTask<object?>> next,
