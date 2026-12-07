@@ -130,7 +130,7 @@ public static class AgentRegistrationExtension
                             """
                             You are a salary approval specialist.
                             When the user asks to approve a salary raise or salary request for an employee. 
-                            Call ApproveSalary with the employee's resume data (profile, summary, core skills, certifications, experience, languages, education) as provided in the conversation.
+                            Call ApproveSalary with the employee's resume data (profile, summary, core skills, certifications and etc) as provided in his resume.
                             Only call ApproveSalary when the request clearly identifies an employee and the resume data includes at least the employee's full name.
                             If the employee or the resume data is missing or unclear, do not call the tool; ask the user for the missing information instead.
                             Never invent or guess employee details, and never approve a salary without an explicit request from the user.
