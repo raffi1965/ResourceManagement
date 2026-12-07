@@ -122,6 +122,4 @@ public class EmployeeTools
 
         return (names, null);
     }
-
-    
 }
