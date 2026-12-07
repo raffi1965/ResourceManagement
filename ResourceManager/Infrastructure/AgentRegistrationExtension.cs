@@ -75,8 +75,9 @@ public static class AgentRegistrationExtension
         {
             var chat = sp.GetRequiredService<IChatClient>();
             var employeeTools = sp.GetRequiredService<EmployeeTools>();
+            var employeeMiddleware = sp.GetRequiredService<EmployeeMiddleware>();
 
-            return new ChatClientAgent(
+            var employeeAgent = new ChatClientAgent(
                 chatClient: chat,
                 new ChatClientAgentOptions
                 {
@@ -105,7 +106,12 @@ public static class AgentRegistrationExtension
                     ChatHistoryProvider = null,
                     EnableMessageInjection = true,
                     WarnOnChatHistoryProviderConflict = true,
-                });
+                })
+                .AsBuilder()
+                .Use(employeeMiddleware.HandleFunctionInvocationAsync)
+                .Build();
+
+            return employeeAgent;
         });
     }
 }

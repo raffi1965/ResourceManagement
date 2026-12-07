@@ -12,5 +12,6 @@ public static class ToolsRegistrationExtension
 
         builder.Services.AddSingleton(_ => new BlobServiceClient(connectionString));
         builder.Services.AddSingleton<EmployeeTools>();
+        builder.Services.AddSingleton<EmployeeMiddleware>();
     }
 }

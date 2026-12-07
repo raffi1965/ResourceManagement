@@ -15,12 +15,10 @@ public class EmployeeTools
 {
     public const string ContainerName = "employee";
     private readonly BlobContainerClient _container;
-    private readonly IChatClient _chatClient;
 
-    public EmployeeTools(BlobServiceClient blobServiceClient, IChatClient chatClient)
+    public EmployeeTools(BlobServiceClient blobServiceClient)
     {
         _container = blobServiceClient.GetBlobContainerClient(ContainerName);
-        _chatClient = chatClient;
     }
 
     public IEnumerable<AITool> GetTools()
@@ -41,8 +39,10 @@ public class EmployeeTools
         return listed.Names;
     }
 
+    public const string ReadEmployeePdfFunctionName = nameof(ReadEmployeePdf);
+
     [Description("Reads an employee resume/CV from the 'employee' blob container and returns structured resume data as JSON. Pass the person's name, e.g. 'Tamsin Blackwood'. Do not invent a file name.")]
-    public async Task<EmployeeResume?> ReadEmployeePdf(
+    public async Task<string?> ReadEmployeePdf(
         [Description("Employee first name, from 'Tamsin Blackwood' will be Tamsin")] string firstName,
         [Description("Employee last name, from 'Tamsin Blackwood' will be Blackwood")] string lastname,
         CancellationToken cancellationToken = default)
@@ -80,14 +80,7 @@ public class EmployeeTools
                 text.AppendLine(page.Text);
             }
 
-            var response = await _chatClient.GetResponseAsync<EmployeeResume>(
-                [
-                    new ChatMessage(ChatRole.System, "Extract the resume into the requested schema. Use null for missing values. Do not invent data."),
-                    new ChatMessage(ChatRole.User, text.ToString())
-                ],
-                cancellationToken: cancellationToken);
-
-            return response.TryGetResult(out var resume) ? resume : null;
+            return text.ToString();
         }
         catch (RequestFailedException ex) when (ex.Status == 404)
         {

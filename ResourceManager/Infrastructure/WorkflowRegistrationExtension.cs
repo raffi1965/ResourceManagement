@@ -7,7 +7,6 @@ namespace ResourceManager.Infrastructure;
 
 public static class WorkflowRegistrationExtension
 {
-
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
         var agentsEnum = new AgentsEnum();
@@ -16,12 +15,8 @@ public static class WorkflowRegistrationExtension
         {
             var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TriageAgent);
             var orderAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.EmployeeAgent);
-            
 
-            var workflow = AgentWorkflowBuilder
-                .BuildSequential(name, triageAgent, orderAgent);
-
-            return workflow;
+            return AgentWorkflowBuilder.BuildSequential(name, triageAgent, orderAgent);
 
         }).AddAsAIAgent();
 
