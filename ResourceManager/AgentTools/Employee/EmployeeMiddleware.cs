@@ -30,15 +30,62 @@ public sealed class EmployeeMiddleware(IChatClient chatClient)
 
         if (string.IsNullOrWhiteSpace(text)) return result;
 
-        var response = await _chatClient.GetResponseAsync<EmployeeResume>(
+        var response = await _chatClient.GetResponseAsync(
             [
                 new ChatMessage(ChatRole.System, ResumeExtractionSystemPrompt),
                 new ChatMessage(ChatRole.User, text),
             ],
-            cancellationToken: cancellationToken).ConfigureAwait(false);
+            new ChatOptions { ResponseFormat = ChatResponseFormat.ForJsonSchema<EmployeeResume>() },
+            cancellationToken).ConfigureAwait(false);
 
-        return response.TryGetResult(out var resume)
-                        ? JsonSerializer.SerializeToElement(resume, AIJsonUtilities.DefaultOptions)
-                        : result;
+        var resume = TryDeserializeResume(response.Text);
+
+        return resume is not null
+            ? JsonSerializer.SerializeToElement(resume, AIJsonUtilities.DefaultOptions)
+            : result;
     }
+
+    private static EmployeeResume? TryDeserializeResume(string? json)
+    {
+        json = NormalizeJson(json);
+        if (string.IsNullOrEmpty(json)) return null;
+
+        try
+        {
+            return JsonSerializer.Deserialize<EmployeeResume>(json, DeserializeOptions);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? NormalizeJson(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+
+        text = text.Trim();
+
+        if (text.StartsWith("```", StringComparison.Ordinal))
+        {
+            var firstNewLine = text.IndexOf('\n');
+            var lastFence = text.LastIndexOf("```", StringComparison.Ordinal);
+            if (firstNewLine >= 0 && lastFence > firstNewLine)
+            {
+                text = text[(firstNewLine + 1)..lastFence].Trim();
+            }
+        }
+
+        while (text.Length >= 4 && text.StartsWith("{{", StringComparison.Ordinal) && text.EndsWith("}}", StringComparison.Ordinal))
+        {
+            text = text[1..^1].Trim();
+        }
+
+        return text;
+    }
+
+    private static readonly JsonSerializerOptions DeserializeOptions = new(AIJsonUtilities.DefaultOptions)
+    {
+        PropertyNameCaseInsensitive = true,
+    };
 }
