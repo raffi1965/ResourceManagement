@@ -17,6 +17,8 @@ public class EmployeeTools
     public const string ContainerName = "employee";
     private readonly BlobContainerClient _container;
 
+    public const string ReadEmployeeResumeFunctionName = nameof(ReadEmployeeResume);
+
     public EmployeeTools(BlobServiceClient blobServiceClient)
     {
         _container = blobServiceClient.GetBlobContainerClient(ContainerName);
@@ -25,7 +27,7 @@ public class EmployeeTools
     public IEnumerable<AITool> GetTools()
     {
         yield return AIFunctionFactory.Create(ListEmployeePdfs, nameof(ListEmployeePdfs));
-        yield return AIFunctionFactory.Create(ReadEmployeePdf, nameof(ReadEmployeePdf));
+        yield return AIFunctionFactory.Create(ReadEmployeeResume, nameof(ReadEmployeeResume));
         yield return AIFunctionFactory.Create(ApproveSalary, nameof(ApproveSalary));
     }
 
@@ -41,10 +43,10 @@ public class EmployeeTools
         return listed.Names;
     }
 
-    public const string ReadEmployeePdfFunctionName = nameof(ReadEmployeePdf);
+   
 
     [Description("Reads an employee resume/CV from the 'employee' blob container and returns structured resume data as JSON. Pass the person's name, e.g. 'Tamsin Blackwood'. Do not invent a file name.")]
-    public async Task<string?> ReadEmployeePdf(
+    public async Task<string?> ReadEmployeeResume(
         [Description("Employee first name, from 'Tamsin Blackwood' will be Tamsin")] string firstName,
         [Description("Employee last name, from 'Tamsin Blackwood' will be Blackwood")] string lastname,
         CancellationToken cancellationToken = default)
