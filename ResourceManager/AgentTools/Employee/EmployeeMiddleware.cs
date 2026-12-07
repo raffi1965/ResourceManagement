@@ -16,8 +16,8 @@ public sealed class EmployeeMiddleware(IChatClient chatClient)
         Func<FunctionInvocationContext, CancellationToken, ValueTask<object?>> next,
         CancellationToken cancellationToken)
     {
-        if (!string.Equals(context.Function.Name, EmployeeTools.ReadEmployeeResumeFunctionName, StringComparison.Ordinal))
-            return await next(context, cancellationToken).ConfigureAwait(false);
+        //if (!string.Equals(context.Function.Name, EmployeeTools.ReadEmployeeResumeFunctionName, StringComparison.Ordinal))
+        //    return await next(context, cancellationToken).ConfigureAwait(false);
 
         var result = await next(context, cancellationToken).ConfigureAwait(false);
 

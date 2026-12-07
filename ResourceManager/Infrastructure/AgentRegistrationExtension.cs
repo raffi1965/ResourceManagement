@@ -139,7 +139,7 @@ public static class AgentRegistrationExtension
                             Use the available tools only.
                             """,
                         Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
-                        MaxOutputTokens = 500,
+                        MaxOutputTokens = 5000,
                         TopK = 3,
                         Temperature = (float?)0.3,
                     },

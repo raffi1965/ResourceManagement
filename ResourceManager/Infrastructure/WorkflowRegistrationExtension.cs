@@ -19,7 +19,8 @@ public static class WorkflowRegistrationExtension
 
             return AgentWorkflowBuilder.BuildSequential(name, triageAgent, employeeAgent, salaryApproverAgent);
 
-        }).AddAsAIAgent();
+        }).AddAsAIAgent("SalaryApproval_Agent")
+          .WithInMemorySessionStore(withIsolation: false);
 
         builder.AddWorkflow("Workflow_GroupChat", (sp, name) =>
         {

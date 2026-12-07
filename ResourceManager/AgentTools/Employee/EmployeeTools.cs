@@ -28,7 +28,6 @@ public class EmployeeTools
     {
         yield return AIFunctionFactory.Create(ListEmployeePdfs, nameof(ListEmployeePdfs));
         yield return AIFunctionFactory.Create(ReadEmployeeResume, nameof(ReadEmployeeResume));
-        yield return AIFunctionFactory.Create(ApproveSalary, nameof(ApproveSalary));
     }
 
     [Description("Lists the names of all PDF files stored in the 'employee' blob container. File names look like 'Tamsin_Blackwood.pdf'.")]
@@ -97,9 +96,9 @@ public class EmployeeTools
     }
 
     [Description("Approve a salary request for an employee")]
-    public Task<string> ApproveSalary([Description("The employee's resume data")]EmployeeResume employeeResume)
+    public Task<string> ApproveSalary()
     {
-        Trace.WriteLine("Salary request approved for employee: " + employeeResume.Profile.FullName);
+        Trace.WriteLine("Salary request approved");
         return Task.FromResult("Salary request approved.");
     }
 
