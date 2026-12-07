@@ -96,19 +96,13 @@ public class EmployeeTools
         }
     }
 
-    //[Description("Approve a salary request for an employee")]
-    //public Task<string> ApproveSalary(EmployeeResume employeeResume)
-    //{
-    //    Trace.WriteLine("Salary request approved for employee: " + employeeResume.Profile.FullName);
-    //    return Task.FromResult("Salary request approved.");
-    //}
-
     [Description("Approve a salary request for an employee")]
-    public Task<string> ApproveSalary(string firstName, string lastName)
+    public Task<string> ApproveSalary([Description("The employee's resume data")]EmployeeResume employeeResume)
     {
-        Trace.WriteLine("Salary request approved for employee: " + firstName + " " + lastName);
+        Trace.WriteLine("Salary request approved for employee: " + employeeResume.Profile.FullName);
         return Task.FromResult("Salary request approved.");
     }
+
 
     private async Task<(List<string> Names, string? Error)> ListPdfNamesAsync(CancellationToken cancellationToken)
     {
