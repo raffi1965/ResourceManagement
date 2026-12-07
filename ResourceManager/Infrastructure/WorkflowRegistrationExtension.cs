@@ -12,14 +12,14 @@ public static class WorkflowRegistrationExtension
     {
         var agentsEnum = new AgentsEnum();
 
-        builder.AddWorkflow("Workflow_Sequential", (sp, name) =>
+        builder.AddWorkflow("SalaryApproval_Workflow", (sp, name) =>
         {
             var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TriageAgent);
             var orderAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.EmployeeAgent);
-            var refundAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.VacancyAgent);
+            
 
             var workflow = AgentWorkflowBuilder
-                .BuildSequential(name, triageAgent, orderAgent, refundAgent);
+                .BuildSequential(name, triageAgent, orderAgent);
 
             return workflow;
 

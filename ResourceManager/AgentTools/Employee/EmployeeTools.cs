@@ -14,7 +14,6 @@ namespace ResourceManager.AgentTools.Employee;
 public class EmployeeTools
 {
     public const string ContainerName = "employee";
-
     private readonly BlobContainerClient _container;
     private readonly IChatClient _chatClient;
 
@@ -44,10 +43,12 @@ public class EmployeeTools
 
     [Description("Reads an employee resume/CV from the 'employee' blob container and returns structured resume data as JSON. Pass the person's name, e.g. 'Tamsin Blackwood'. Do not invent a file name.")]
     public async Task<EmployeeResume?> ReadEmployeePdf(
-        [Description("Employee name, e.g. 'Tamsin Blackwood'. An exact blob name such as 'Tamsin_Blackwood.pdf' is also accepted.")] string blobName,
+        [Description("Employee first name, from 'Tamsin Blackwood' will be Tamsin")] string firstName,
+        [Description("Employee last name, from 'Tamsin Blackwood' will be Blackwood")] string lastname,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNullOrEmpty(blobName, nameof(blobName));
+        ArgumentNullException.ThrowIfNullOrEmpty(firstName, nameof(firstName));
+        ArgumentNullException.ThrowIfNullOrEmpty(lastname, nameof(lastname));
 
         var listed = await ListPdfNamesAsync(cancellationToken);
 
@@ -55,23 +56,23 @@ public class EmployeeTools
 
         if (listed.Names.Count == 0) return null;
 
-        if (!TryResolveBlobName(blobName, listed.Names, out var resolved, out _))
-        {
-            return null;
-        }
+        var blobName = $"{firstName}_{lastname}.pdf";
 
-        BlobClient blob = _container.GetBlobClient(resolved);
+        BlobClient blob = _container.GetBlobClient(blobName);
 
         try
         {
             using var pdfStream = new MemoryStream();
+
             await blob.DownloadToAsync(pdfStream, cancellationToken);
+            
             pdfStream.Position = 0;
 
             using PdfDocument document = PdfDocument.Open(pdfStream);
 
             var text = new StringBuilder();
-            text.AppendLine($"File: {resolved}");
+
+            text.AppendLine($"File: {blobName}");
 
             foreach (var page in document.GetPages())
             {
@@ -81,8 +82,7 @@ public class EmployeeTools
 
             var response = await _chatClient.GetResponseAsync<EmployeeResume>(
                 [
-                    new ChatMessage(ChatRole.System,
-                        "Extract the resume into the requested schema. Use null for missing values. Do not invent data."),
+                    new ChatMessage(ChatRole.System, "Extract the resume into the requested schema. Use null for missing values. Do not invent data."),
                     new ChatMessage(ChatRole.User, text.ToString())
                 ],
                 cancellationToken: cancellationToken);
@@ -121,126 +121,5 @@ public class EmployeeTools
         return (names, null);
     }
 
-    /// <summary>
-    /// Maps a person name or a guessed file name onto one stored PDF.
-    /// Blob names are First_Last.pdf; users ask for "First Last".
-    /// </summary>
-    private static bool TryResolveBlobName(string query, IReadOnlyList<string> names, out string resolved, out string error)
-    {
-        var exact = names.FirstOrDefault(n => n.Equals(query.Trim(), StringComparison.Ordinal));
-        if (exact is not null)
-        {
-            resolved = exact;
-            error = "";
-            return true;
-        }
-
-        var caseInsensitive = names.Where(n => n.Equals(query.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-        if (caseInsensitive.Count == 1)
-        {
-            resolved = caseInsensitive[0];
-            error = "";
-            return true;
-        }
-
-        var queryTokens = NameTokens(query);
-        if (queryTokens.Count == 0)
-        {
-            resolved = "";
-            error = "Error: employee name is required.";
-            return false;
-        }
-
-        var matches = names.Where(name =>
-        {
-            var fileTokens = NameTokens(Path.GetFileNameWithoutExtension(name));
-
-            return TokensCover(queryTokens, fileTokens);
-        }).ToList();
-
-        if (matches.Count == 1)
-        {
-            resolved = matches[0];
-            error = "";
-            return true;
-        }
-
-        resolved = "";
-        if (matches.Count == 0)
-        {
-            error = $"Error: no employee PDF matched '{query}'. Available files: {string.Join(", ", names)}.";
-            return false;
-        }
-
-        // Prefer the file whose name is exactly the query, not a longer name that merely contains it.
-        var exactTokenMatches = matches.Where(name =>
-        {
-            var fileTokens = NameTokens(Path.GetFileNameWithoutExtension(name));
-            return fileTokens.Count == queryTokens.Count;
-        }).ToList();
-
-        if (exactTokenMatches.Count == 1)
-        {
-            resolved = exactTokenMatches[0];
-            error = "";
-            return true;
-        }
-
-        var shown = exactTokenMatches.Count > 1 ? exactTokenMatches : matches;
-        error = $"Error: multiple employee PDFs match '{query}': {string.Join(", ", shown)}.";
-        return false;
-    }
-
-    private static readonly HashSet<string> NameStopWords = new(StringComparer.Ordinal)
-    {
-        "a", "cv", "curriculum", "employee", "file", "for", "me", "of", "pdf", "resume", "the", "vitae"
-    };
-
-    private static List<string> NameTokens(string value)
-    {
-        var tokens = new List<string>();
-        var current = new StringBuilder();
-
-        void Flush()
-        {
-            if (current.Length < 2)
-            {
-                current.Clear();
-                return;
-            }
-
-            var token = current.ToString();
-            current.Clear();
-            if (!NameStopWords.Contains(token)) tokens.Add(token);
-        }
-
-        foreach (var c in value)
-        {
-            if (char.IsLetterOrDigit(c)) current.Append(char.ToLowerInvariant(c));
-            else Flush();
-        }
-
-        Flush();
-        return tokens;
-    }
-
-    private static bool TokensCover(List<string> queryTokens, List<string> fileTokens)
-    {
-        var used = new bool[fileTokens.Count];
-        foreach (var queryToken in queryTokens)
-        {
-            var found = false;
-            for (var i = 0; i < fileTokens.Count; i++)
-            {
-                if (used[i] || fileTokens[i] != queryToken) continue;
-                used[i] = true;
-                found = true;
-                break;
-            }
-
-            if (!found) return false;
-        }
-
-        return true;
-    }
+    
 }
