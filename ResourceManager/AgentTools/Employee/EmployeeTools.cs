@@ -96,7 +96,7 @@ public class EmployeeTools
     }
 
     [Description("Approve a salary request for an employee")]
-    public Task<string> ApproveSalary(EmployeeResume employeeResume)
+    public Task<string> ApproveSalary()
     {
         Trace.WriteLine("Salary request approved");
         return Task.FromResult("Salary request approved.");

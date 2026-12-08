@@ -75,7 +75,6 @@ public static class AgentRegistrationExtension
         {
             var chat = sp.GetRequiredService<IChatClient>();
             var employeeTools = sp.GetRequiredService<EmployeeTools>();
-            var employeeMiddleware = sp.GetRequiredService<EmployeeMiddleware>();
 
             var employeeAgent = new ChatClientAgent(
                 chatClient: chat,
@@ -108,7 +107,6 @@ public static class AgentRegistrationExtension
                     WarnOnChatHistoryProviderConflict = true,
                 })
                 .AsBuilder()
-                .Use(employeeMiddleware.ToStructureOutput)
                 .Build();
 
             return employeeAgent;
@@ -118,6 +116,7 @@ public static class AgentRegistrationExtension
         {
             var chat = sp.GetRequiredService<IChatClient>();
             var employeeTools = sp.GetRequiredService<EmployeeTools>();
+            var employeeMiddleware = sp.GetRequiredService<EmployeeMiddleware>();
 
             var salaryAgent = new ChatClientAgent(
                 chatClient: chat,
@@ -130,7 +129,7 @@ public static class AgentRegistrationExtension
                             """
                             You are a salary approval specialist.
                             When the user asks to approve a salary raise or salary request for an employee. 
-                            Call ApproveSalary with the employee's resume data (profile, summary, core skills, certifications and etc) as provided in his resume.
+                            Call the ApproveSalary tool (it takes no arguments) for the employee identified in the structured resume.
                             Only call ApproveSalary when the request clearly identifies an employee and the resume data includes at least the employee's full name.
                             If the employee or the resume data is missing or unclear, do not call the tool; ask the user for the missing information instead.
                             Never invent or guess employee details, and never approve a salary without an explicit request from the user.
@@ -149,6 +148,10 @@ public static class AgentRegistrationExtension
                     WarnOnChatHistoryProviderConflict = true,
                 })
                 .AsBuilder()
+                .Use(
+                    runFunc: null,
+                    runStreamingFunc: (messages, session, options, innerAgent, ct) =>
+                        employeeMiddleware.ToStructureOutputStreaming(messages, session, options, innerAgent, ct))
                 .Build();
 
             return salaryAgent;

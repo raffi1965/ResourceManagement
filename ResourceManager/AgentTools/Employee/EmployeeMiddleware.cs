@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 ﻿using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
@@ -43,6 +44,61 @@ public sealed class EmployeeMiddleware(IChatClient chatClient)
         return resume is not null
             ? JsonSerializer.SerializeToElement(resume, AIJsonUtilities.DefaultOptions)
             : result;
+    }
+
+
+    public async Task<AgentResponse> ToStructureOutputForApproval(
+        IEnumerable<ChatMessage> messages,
+        AgentSession? session,
+        AgentRunOptions? options,
+        AIAgent innerAgent,
+        CancellationToken cancellationToken)
+    {
+        var messageList = await EnrichWithResumeAsync(messages, cancellationToken).ConfigureAwait(false);
+        return await innerAgent.RunAsync(messageList, session, options, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Workflows run agents in streaming mode, so the same enrichment is needed on that path.
+    public async IAsyncEnumerable<AgentResponseUpdate> ToStructureOutputStreaming(
+        IEnumerable<ChatMessage> messages,
+        AgentSession? session,
+        AgentRunOptions? options,
+        AIAgent innerAgent,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var messageList = await EnrichWithResumeAsync(messages, cancellationToken).ConfigureAwait(false);
+
+        await foreach (var update in innerAgent.RunStreamingAsync(messageList, session, options, cancellationToken).ConfigureAwait(false))
+        {
+            yield return update;
+        }
+    }
+
+    private async Task<List<ChatMessage>> EnrichWithResumeAsync(IEnumerable<ChatMessage> messages, CancellationToken cancellationToken)
+    {
+        var messageList = messages.ToList();
+
+        var sourceText = string.Join("\n", messageList.Select(m => m.Text).Where(t => !string.IsNullOrWhiteSpace(t)));
+        if (string.IsNullOrWhiteSpace(sourceText)) return messageList;
+
+        var response = await _chatClient.GetResponseAsync(
+            [
+                new ChatMessage(ChatRole.System, ResumeExtractionSystemPrompt),
+                new ChatMessage(ChatRole.User, sourceText),
+            ],
+            new ChatOptions { ResponseFormat = ChatResponseFormat.ForJsonSchema<EmployeeResume>() },
+            cancellationToken).ConfigureAwait(false);
+
+        var resume = TryDeserializeResume(response.Text);
+        var structuredText = resume is not null
+            ? $"Structured resume for {resume.Profile.FullName}: {JsonSerializer.Serialize(resume, AIJsonUtilities.DefaultOptions)}. " +
+              "The salary request for this employee is explicit; call the ApproveSalary tool now."
+            : response.Text;
+
+        if (!string.IsNullOrWhiteSpace(structuredText))
+            messageList.Add(new ChatMessage(ChatRole.User, structuredText));
+
+        return messageList;
     }
 
     private static EmployeeResume? TryDeserializeResume(string? json)
