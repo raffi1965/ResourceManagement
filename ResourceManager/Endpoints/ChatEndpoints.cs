@@ -1,5 +1,6 @@
 ﻿using Microsoft.Agents.AI;
 using ResourceManager.Agents;
+using ResourceManager.AgentTools.Employee;
 
 
 namespace ResourceManager.Endpoints;
@@ -22,9 +23,9 @@ public static class ChatEndpoints
             var agentsEnum = new AgentsEnum();
             var employeeAgent = serviceProvider.GetRequiredKeyedService<AIAgent>(agentsEnum.EmployeeAgent);
 
-            var response = await employeeAgent.RunAsync(request.message);
+            var response = await employeeAgent.RunAsync<EmployeeResume>(request.message);
 
-            return Results.Ok(response.Text);
+            return Results.Ok(response.Result);
         });
         return app;
     }
