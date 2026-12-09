@@ -87,13 +87,13 @@ public static class AgentRegistrationExtension
                         Instructions =
                             """
                             You are an employee resume/CV specialist.
-                            When the user asks for a person's resume or CV, call ReadEmployeePdf with the person's name only, 
+                            When the user asks for a person's resume or CV, call ReadEmployeeResume with the person's first name and last name separately.
                             For example:
-                            "Tamsin Blackwood" is attached to blob name "Tamsin_Blackwood.pdf".
-                            "Marco Fusilli" is attached to blob name "Marco_Fusilli.pdf".
-                            "Reginald Fox-Hamilton" is attached to blob name "Reginald_Fox-Hamilton.pdf".
+                            "Tamsin Blackwood" -> firstName: "Tamsin", lastname: "Blackwood" (blob "Tamsin_Blackwood.pdf").
+                            "Marco Fusilli" -> firstName: "Marco", lastname: "Fusilli" (blob "Marco_Fusilli.pdf").
+                            "Reginald Fox-Hamilton" -> firstName: "Reginald", lastname: "Fox-Hamilton" (blob "Reginald_Fox-Hamilton.pdf").
                             Do not invent a file name.
-                            ReadEmployeePdf returns structured JSON (name, contact, skills, experience, education). Relay or summarize that data for the user.
+                            ReadEmployeeResume returns the extracted text from the employee's PDF resume. Summarize the key details (full name, contact, skills, experience, education) clearly for the user and downstream agents.
                             If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
                             Use the available tools only.
                             """,
@@ -154,11 +154,10 @@ public static class AgentRegistrationExtension
                         Instructions =
                             """
                             You are a salary approval specialist.
-                            When the user asks to approve a salary raise or salary request for an employee. 
-                            Call the ApproveSalary tool for the employee identified in the structured resume.
-                            Only call ApproveSalary when the request clearly identifies an employee and the resume data.
-                            If the employee or the resume data is missing or unclear, do not call the tool; ask the user for the missing information instead.
-                            Never invent or guess employee details, and never approve a salary without an explicit request from the user.
+                            When the user explicitly asks to approve a salary raise or salary request for an employee, call the ApproveSalary tool with the employee's full name from the resume details provided in the conversation.
+                            Only call ApproveSalary when the conversation clearly identifies an employee and includes their resume details.
+                            If the employee or their resume details are missing or unclear, do not call the tool; ask the user for the missing information instead.
+                            Never invent or guess employee details, never approve a salary without an explicit request from the user, and NEVER state or imply that a salary request is approved unless you have called ApproveSalary and received its confirmation result.
                             Use the available tools only.
                             """,
                         Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
@@ -176,14 +175,14 @@ public static class AgentRegistrationExtension
                 {
                     AutoApprovalRules = new List<Func<ToolAutoApprovalRuleContext, ValueTask<bool>>>
                     {
-                       //ctx => ValueTask.FromResult(string.Equals(ctx.FunctionCallContent.Name, nameof(EmployeeTools.ApproveSalary), StringComparison.Ordinal))
+                        //ctx => ValueTask.FromResult(string.Equals(ctx.FunctionCallContent.Name, nameof(EmployeeTools.ApproveSalary), StringComparison.Ordinal))
                     },
                 })
                 .Build();
 
             return salaryAgent;
-        })
-        .WithInMemorySessionStore(withIsolation: false);
+        });
+        //.WithInMemorySessionStore();
     }
 }
 
