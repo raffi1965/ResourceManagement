@@ -113,6 +113,32 @@ public static class AgentRegistrationExtension
             return employeeAgent;
         });
 
+        builder.AddAIAgent(agentsEnum.SummariserAgent, (sp, name) =>
+        {
+            var chat = sp.GetRequiredService<IChatClient>();
+
+            var summarizerAgent = new ChatClientAgent(
+                chatClient: chat,
+                new ChatClientAgentOptions
+                {
+                    Name = agentsEnum.SummariserAgent,
+                    ChatOptions = new ChatOptions
+                    {
+                        Instructions =
+                            """
+                            You are an summarizer agent.
+                            You summarize responses from previous agents. You do not answer domain questions yourself. You only summarize.
+                            """,
+                        Tools = [],
+                        MaxOutputTokens = 1000,
+                        TopK = 3,
+                        Temperature = (float?)0.5,
+                    },
+                });
+
+            return summarizerAgent;
+        });
+
         builder.AddAIAgent(agentsEnum.SalaryApproverAgent, (sp, name) =>
         {
             var chat = sp.GetRequiredService<IChatClient>();
@@ -150,7 +176,7 @@ public static class AgentRegistrationExtension
                 {
                     AutoApprovalRules = new List<Func<ToolAutoApprovalRuleContext, ValueTask<bool>>>
                     {
-                       ctx => ValueTask.FromResult(string.Equals(ctx.FunctionCallContent.Name, nameof(EmployeeTools.ApproveSalary), StringComparison.Ordinal))
+                       //ctx => ValueTask.FromResult(string.Equals(ctx.FunctionCallContent.Name, nameof(EmployeeTools.ApproveSalary), StringComparison.Ordinal))
                     },
                 })
                 .Build();
