@@ -141,9 +141,9 @@ public static class AgentRegistrationExtension
             return summarizerAgent;
         });
 
+#pragma warning disable MAAI001
         builder.AddAIAgent(agentsEnum.SalaryApproverAgent, (sp, name) =>
         {
-            var conversationId = Guid.Parse("00000000-0000-0000-0000-000000000001").ToString();
             var userId = Guid.Parse("00000000-0000-0000-0000-000000000001").ToString();
 
             var chat = sp.GetRequiredService<IChatClient>();
@@ -152,7 +152,7 @@ public static class AgentRegistrationExtension
 
             var salaryAgent = new ChatClientAgent(
                 chatClient: chat,
-                new ChatClientAgentOptions
+                options: new ChatClientAgentOptions
                 {
                     Name = name,
                     ChatOptions = new ChatOptions
@@ -172,15 +172,17 @@ public static class AgentRegistrationExtension
                         Temperature = (float?)0.3,
                     },
                     AIContextProviders = [],
-                    ChatHistoryProvider = salaryApprovalChatHistoryProvider.GetWeatherChatHistoryProvider(conversationId, userId),
+                    ChatHistoryProvider = salaryApprovalChatHistoryProvider.GetWeatherChatHistoryProvider(userId),
                     EnableMessageInjection = true,
                     WarnOnChatHistoryProviderConflict = true,
-                })
+                },
+                loggerFactory: sp.GetService<ILoggerFactory>())
                 .AsBuilder()
                 .Build();
 
             return salaryAgent;
-        });
+        }).WithInMemorySessionStore(options => options.AllowMissingIsolationKey = true);
+#pragma warning restore MAAI001
        
     }
 }
