@@ -6,6 +6,7 @@ using Microsoft.Extensions.AI;
 using OpenAI;
 using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee;
+using ResourceManager.AgentTools.Employee.HistoryProviders;
 using ResourceManager.Infrastructure;
 
 namespace ResourceManager.Extensions;
@@ -15,6 +16,7 @@ public static class AgentRegistrationExtension
     public static void RegisterChatClient(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
         (var azureOpernAiKey, Uri chatCompletionEndpoint, var deployedModel, var embeddingModel, var tenantId) = AzureAiOptions.GetAzureAIOptions(configuration);
+        
         builder.Services.AddSingleton(_ => new OpenAIClient(
                                 new ApiKeyCredential(azureOpernAiKey),
                                 new OpenAIClientOptions
@@ -141,8 +143,12 @@ public static class AgentRegistrationExtension
 
         builder.AddAIAgent(agentsEnum.SalaryApproverAgent, (sp, name) =>
         {
+            var conversationId = Guid.Parse("00000000-0000-0000-0000-000000000001").ToString();
+            var userId = Guid.Parse("00000000-0000-0000-0000-000000000001").ToString();
+
             var chat = sp.GetRequiredService<IChatClient>();
             var employeeTools = sp.GetRequiredService<EmployeeTools>();
+            var salaryApprovalChatHistoryProvider = sp.GetRequiredService<SalaryApprovalChatHistoryProvider>();
 
             var salaryAgent = new ChatClientAgent(
                 chatClient: chat,
@@ -160,13 +166,13 @@ public static class AgentRegistrationExtension
                             Never invent or guess employee details, never approve a salary without an explicit request from the user, and NEVER state or imply that a salary request is approved unless you have called ApproveSalary and received its confirmation result.
                             Use the available tools only.
                             """,
-                        Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
+                        Tools = [AIFunctionFactory.Create(employeeTools.ApproveSalary)],
                         MaxOutputTokens = 1000,
                         TopK = 3,
                         Temperature = (float?)0.3,
                     },
                     AIContextProviders = [],
-                    ChatHistoryProvider = null,
+                    ChatHistoryProvider = salaryApprovalChatHistoryProvider.GetWeatherChatHistoryProvider(conversationId, userId),
                     EnableMessageInjection = true,
                     WarnOnChatHistoryProviderConflict = true,
                 })

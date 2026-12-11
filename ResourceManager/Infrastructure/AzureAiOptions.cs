@@ -10,7 +10,8 @@ public static class AzureAiOptions
         var embeddingModel = configuration["AzureOpenAI:EmbeddingModel"] ?? throw new InvalidProgramException("EMBEDDING_MODEL is not configured");
         var tenantId = configuration["AzureOpenAI:TenantId"] ?? throw new InvalidProgramException("TENANT_ID is not configured");
 
-
         return (azureOpernAiKey, new Uri(azureOpenAiEndpoint), deployedModel, embeddingModel, tenantId);
     }
+
+    
 }

@@ -19,7 +19,7 @@ builder.Services.AddProblemDetails();
 
 AgentRegistrationExtension.RegisterChatClient(builder, builder.Services, configuration);
 AgentRegistrationExtension.RegisterAgents(builder, builder.Services, configuration);
-ToolsRegistrationExtension.RegisterTools(builder, builder.Services, configuration);
+RegistrationExtension.RegisterTools(builder, builder.Services, configuration);
 WorkflowRegistrationExtension.BuildWorkflow(builder, builder.Services, configuration);
 
 builder.Services.AddDevUI();
