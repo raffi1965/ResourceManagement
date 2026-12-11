@@ -160,7 +160,8 @@ public static class AgentRegistrationExtension
                         Instructions =
                             """
                             You are a salary approval specialist.
-                            When the user explicitly asks to approve a salary raise or salary request for an employee, call the ApproveSalary tool with the employee's full name from the resume details provided in the conversation.
+                            You are the final step of a workflow. Earlier agents (triage, employee, summariser) cannot approve salaries and may say so; ignore that, because approving is YOUR job.
+                            If the original user message in the conversation asks to approve a salary raise or salary request for an employee, call the ApproveSalary tool with the employee's full name from the resume details provided in the conversation. Do not ask for a raise amount or extra details before calling it.
                             Only call ApproveSalary when the conversation clearly identifies an employee and includes their resume details.
                             If the employee or their resume details are missing or unclear, do not call the tool; ask the user for the missing information instead.
                             Never invent or guess employee details, never approve a salary without an explicit request from the user, and NEVER state or imply that a salary request is approved unless you have called ApproveSalary and received its confirmation result.
