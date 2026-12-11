@@ -14,7 +14,7 @@ public static class ChatEndpoints
     {
         app.MapGroup("/api/agents");
 
-        app.MapPost("/chat", async Task<IResult> (CharRequest request, IServiceProvider serviceProvider) =>
+        app.MapPost("/employee-resume", async Task<IResult> (CharRequest request, IServiceProvider serviceProvider) =>
         {
             if(string.IsNullOrEmpty(request.message))
             {
@@ -27,6 +27,21 @@ public static class ChatEndpoints
 
             return Results.Ok(response.Result);
         });
+
+        app.MapPost("/approve-salary-hitl", async Task<IResult> (CharRequest request, IServiceProvider serviceProvider) =>
+        {
+            if (string.IsNullOrEmpty(request.message))
+            {
+                return Results.BadRequest("Message is required.");
+            }
+            var agentsEnum = new AgentsEnum();
+            var salaryApproverAgent = serviceProvider.GetRequiredKeyedService<AIAgent>(agentsEnum.SalaryApproverAgent);
+
+            var response = await salaryApproverAgent.RunAsync(request.message);
+
+            return Results.Ok(response);
+        });
+
         return app;
     }
 }

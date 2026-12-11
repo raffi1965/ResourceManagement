@@ -161,7 +161,7 @@ public static class AgentRegistrationExtension
                             Use the available tools only.
                             """,
                         Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
-                        MaxOutputTokens = 5000,
+                        MaxOutputTokens = 1000,
                         TopK = 3,
                         Temperature = (float?)0.3,
                     },
@@ -171,17 +171,9 @@ public static class AgentRegistrationExtension
                     WarnOnChatHistoryProviderConflict = true,
                 })
                 .AsBuilder()
-                .UseToolApproval(new ToolApprovalAgentOptions
-                {
-                    AutoApprovalRules = new List<Func<ToolAutoApprovalRuleContext, ValueTask<bool>>>
-                    {
-                        //ctx => ValueTask.FromResult(string.Equals(ctx.FunctionCallContent.Name, nameof(EmployeeTools.ApproveSalary), StringComparison.Ordinal))
-                    },
-                })
                 .Build();
 
             return salaryAgent;
         });
-        //.WithInMemorySessionStore();
     }
 }
