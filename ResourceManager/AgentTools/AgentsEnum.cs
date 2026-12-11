@@ -1,4 +1,4 @@
-﻿namespace ResourceManager.Agents;
+﻿namespace ResourceManager.AgentTools;
 
 public struct AgentsEnum
 {

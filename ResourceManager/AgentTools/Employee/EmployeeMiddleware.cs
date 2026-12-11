@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using ResourceManager.AgentTools.Employee.Models;
 
 namespace ResourceManager.AgentTools.Employee;
 

@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace ResourceManager.AgentTools.Employee;
+namespace ResourceManager.AgentTools.Employee.Models;
 
 public sealed record EmployeeResume
 {

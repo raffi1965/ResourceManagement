@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Agents.AI.DevUI;
 using ResourceManager.Endpoints;
-using ResourceManager.Infrastructure;
+using ResourceManager.Extensions;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);

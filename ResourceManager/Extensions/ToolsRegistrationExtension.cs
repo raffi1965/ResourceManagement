@@ -1,7 +1,7 @@
 using Azure.Storage.Blobs;
 using ResourceManager.AgentTools.Employee;
 
-namespace ResourceManager.Infrastructure;
+namespace ResourceManager.Extensions;
 
 public static class ToolsRegistrationExtension
 {

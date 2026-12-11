@@ -1,6 +1,6 @@
 ﻿using Microsoft.Agents.AI;
-using ResourceManager.Agents;
-using ResourceManager.AgentTools.Employee;
+using ResourceManager.AgentTools;
+using ResourceManager.AgentTools.Employee.Models;
 
 
 namespace ResourceManager.Endpoints;

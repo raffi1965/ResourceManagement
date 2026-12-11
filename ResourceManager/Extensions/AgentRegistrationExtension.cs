@@ -1,20 +1,20 @@
 ﻿using System.ClientModel;
 using System.ClientModel.Primitives;
-using Azure.Storage.Blobs;
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Hosting;
 using Microsoft.Extensions.AI;
 using OpenAI;
-using ResourceManager.Agents;
+using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee;
+using ResourceManager.Infrastructure;
 
-namespace ResourceManager.Infrastructure;
+namespace ResourceManager.Extensions;
 
 public static class AgentRegistrationExtension
 {
     public static void RegisterChatClient(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
-        (var azureOpernAiKey, Uri chatCompletionEndpoint, var deployedModel, var embeddingModel, var tenantId) = ConfigOptions.GetAzureAIOptions(configuration);
+        (var azureOpernAiKey, Uri chatCompletionEndpoint, var deployedModel, var embeddingModel, var tenantId) = AzureAiOptions.GetAzureAIOptions(configuration);
         builder.Services.AddSingleton(_ => new OpenAIClient(
                                 new ApiKeyCredential(azureOpernAiKey),
                                 new OpenAIClientOptions
@@ -185,4 +185,3 @@ public static class AgentRegistrationExtension
         //.WithInMemorySessionStore();
     }
 }
-

@@ -1,6 +1,6 @@
 ﻿namespace ResourceManager.Infrastructure;
 
-public static class ConfigOptions
+public static class AzureAiOptions
 {
     public static (string, Uri, string, string, string) GetAzureAIOptions(IConfiguration configuration)
     {
