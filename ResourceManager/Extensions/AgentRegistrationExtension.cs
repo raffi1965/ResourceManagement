@@ -166,7 +166,7 @@ public static class AgentRegistrationExtension
                             Never invent or guess employee details, never approve a salary without an explicit request from the user, and NEVER state or imply that a salary request is approved unless you have called ApproveSalary and received its confirmation result.
                             Use the available tools only.
                             """,
-                        Tools = [AIFunctionFactory.Create(employeeTools.ApproveSalary)],
+                        Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
                         MaxOutputTokens = 1000,
                         TopK = 3,
                         Temperature = (float?)0.3,
@@ -181,5 +181,6 @@ public static class AgentRegistrationExtension
 
             return salaryAgent;
         });
+       
     }
 }

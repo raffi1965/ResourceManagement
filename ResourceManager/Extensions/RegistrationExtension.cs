@@ -14,6 +14,8 @@ public static class RegistrationExtension
         var (cosmosDbConnectionString, cosmosDbDatabaseName, cosmosDbContainerName, _) = CosmosDbOptions.GetCosmosDbOptions(configuration);
         var tenantId = configuration["AzureOpenAI:TenantId"] ?? throw new InvalidOperationException("TenantId is not configured.");
 
+        builder.Services.AddHttpClient().AddLogging();
+
         builder.Services.AddSingleton(_ => new BlobServiceClient(connectionString));
         builder.Services.AddSingleton<EmployeeTools>();
         builder.Services.AddSingleton<EmployeeMiddleware>();

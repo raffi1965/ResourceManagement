@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Agents.AI.DevUI;
+using Microsoft.Agents.AI.Hosting.AGUI.AspNetCore;
+using Microsoft.Extensions.AI;
 using ResourceManager.Endpoints;
 using ResourceManager.Extensions;
 using Scalar.AspNetCore;
@@ -27,10 +29,13 @@ builder.Services.AddOpenAIResponses();
 builder.Services.AddOpenAIConversations();
 builder.Services.AddOpenApi();
 
+builder.Services.AddAGUIServer();
+
 var app = builder.Build();
 
 app.MapOpenAIResponses();
 app.MapOpenAIConversations();
+
 app.MapChatEndpoints();
 
 if (app.Environment.IsDevelopment())
@@ -40,4 +45,4 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.Run();
+app.Run("https://localhost:7274/");

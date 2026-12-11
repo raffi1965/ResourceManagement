@@ -1,4 +1,5 @@
 ﻿using Microsoft.Agents.AI;
+using Microsoft.Agents.AI.Hosting.AGUI.AspNetCore;
 using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee.Models;
 
@@ -8,7 +9,7 @@ namespace ResourceManager.Endpoints;
 
 public sealed record CharRequest(string message, string? conversationId);
 
-public static class ChatEndpoints
+public static class EmployeeChatEndpoints
 {
     public static IEndpointRouteBuilder MapChatEndpoints(this IEndpointRouteBuilder app)
     {
@@ -40,6 +41,14 @@ public static class ChatEndpoints
             var response = await salaryApproverAgent.RunAsync(request.message);
 
             return Results.Ok(response);
+        });
+
+        app.MapAGUIServer("/agui/salary-approve", (httpContext) =>
+        {
+            var agentsEnum = new AgentsEnum();
+            var agent = httpContext.RequestServices.GetRequiredKeyedService<AIAgent>(agentsEnum.SalaryApproverAgent);
+
+            return agent;
         });
 
         return app;
