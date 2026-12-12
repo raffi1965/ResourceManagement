@@ -27,7 +27,7 @@ if (string.IsNullOrWhiteSpace(userInput))    return;
 
 await StreamTurnAsync(aiAgent, session, threadId, [new ChatMessage(ChatRole.User, userInput)]);
 
-Console.WriteLine();
+Console.WriteLine("\nDone. Press Enter to exit.");
 Console.ReadLine();
 
 static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string threadId, IEnumerable<ChatMessage> messages)
@@ -45,6 +45,8 @@ static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string th
         {
             if (content is ErrorContent error)
                 Console.Error.WriteLine($"\n[AG-UI Error] {error.ErrorCode}: {error.Message}");
+            //else if (content is FunctionResultContent functionResult && functionResult.Result is not null)
+            //    Console.WriteLine($"\n[Tool Result] {functionResult.Result}");
             else if (content is ToolApprovalRequestContent approvalRequest && seenApprovalRequestIds.Add(approvalRequest.RequestId))
                 pendingApprovals.Add(approvalRequest);
         }
@@ -62,6 +64,8 @@ static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string th
         
         var answer = Console.ReadLine();
         var approved = string.Equals(answer?.Trim(), "y", StringComparison.OrdinalIgnoreCase);
+
+        Console.WriteLine(approved ? $"Approved '{toolName}'. Sending response..." : $"Rejected '{toolName}'. Sending response...");
 
         approvalResponses.Add(request.CreateResponse(approved));
     }
