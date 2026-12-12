@@ -7,7 +7,7 @@ using ResourceManager.AgentTools.Employee.HistoryProviders;
 
 namespace ResourceManager.Extensions;
 
-public static class WorkflowRegistrationExtension
+public static class SalaryApprovalWorkflowExtension
 {
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
