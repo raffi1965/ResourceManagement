@@ -41,29 +41,21 @@ static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string th
     await foreach (var response in agent.RunStreamingAsync(messages, session, runOptions))
     {
         if (!string.IsNullOrEmpty(response.Text))
-        {
             Console.Write(response.Text);
-        }
 
         foreach (var content in response.Contents)
         {
             if (content is ErrorContent error)
-            {
                 Console.Error.WriteLine($"\n[AG-UI Error] {error.ErrorCode}: {error.Message}");
-            }
             else if (content is ToolApprovalRequestContent approvalRequest && seenApprovalRequestIds.Add(approvalRequest.RequestId))
-            {
                 pendingApprovals.Add(approvalRequest);
-            }
         }
     }
 
-    if (pendingApprovals.Count == 0)
-    {
-        return;
-    }
+    if (pendingApprovals.Count == 0) return;
 
     var approvalResponses = new List<AIContent>();
+
     foreach (var request in pendingApprovals)
     {
         var toolName = (request.ToolCall as FunctionCallContent)?.Name ?? request.ToolCall.CallId;
