@@ -17,8 +17,9 @@ public static class WorkflowRegistrationExtension
         {
             var employeeAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.EmployeeAgent);
             var salaryApproverAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.SalaryApproverAgent);
+            var summariserAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.SummariserAgent);
 
-            var workflow = AgentWorkflowBuilder.BuildSequential(name, employeeAgent, salaryApproverAgent);
+            var workflow = AgentWorkflowBuilder.BuildSequential(name, employeeAgent, summariserAgent, salaryApproverAgent);
 
             var workflowAgent = workflow.AsAIAgent(new WorkflowAgentOptions
             {
