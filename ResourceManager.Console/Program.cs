@@ -5,7 +5,7 @@ using Microsoft.Extensions.AI;
 
 var httpClient = new HttpClient();
 
-var aguiIChatClientOptions = new AGUIChatClientOptions(httpClient, "https://localhost:7274/agui/salary-approve");
+var aguiIChatClientOptions = new AGUIChatClientOptions(httpClient, "https://localhost:7274/agui/workflow-salary-approve");
 
 var aguiClient = new AGUIChatClient(aguiIChatClientOptions);
 

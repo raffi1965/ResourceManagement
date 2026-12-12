@@ -43,10 +43,10 @@ public static class EmployeeChatEndpoints
             return Results.Ok(response);
         });
 
-        app.MapAGUIServer("/agui/salary-approve", (httpContext) =>
+        app.MapAGUIServer("/agui/workflow-salary-approve", (httpContext) =>
         {
             var agentsEnum = new AgentsEnum();
-            var agent = httpContext.RequestServices.GetRequiredKeyedService<AIAgent>(agentsEnum.SalaryApproverAgent);
+            var agent = httpContext.RequestServices.GetRequiredKeyedService<AIAgent>(agentsEnum.Workflow_SalaryApproval);
 
             return agent;
         });
