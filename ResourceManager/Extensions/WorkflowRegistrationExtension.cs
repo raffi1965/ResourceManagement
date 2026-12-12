@@ -13,17 +13,13 @@ public static class WorkflowRegistrationExtension
     {
         var agentsEnum = new AgentsEnum();
 
-        builder.AddWorkflow(agentsEnum.Workflow_SalaryApproval, (sp, name) =>
+        builder.AddAIAgent(agentsEnum.Workflow_SalaryApproval, (sp, name) =>
         {
             var employeeAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.EmployeeAgent);
             var salaryApproverAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.SalaryApproverAgent);
 
-            return AgentWorkflowBuilder.BuildSequential(name, employeeAgent, salaryApproverAgent);
-        });
+            var workflow = AgentWorkflowBuilder.BuildSequential(name, employeeAgent, salaryApproverAgent);
 
-        builder.AddAIAgent(agentsEnum.Workflow_SalaryApproval, (sp, name) =>
-        {
-            var workflow = sp.GetRequiredKeyedService<Workflow>(name);
             var workflowAgent = workflow.AsAIAgent(new WorkflowAgentOptions
             {
                 Name = name,
@@ -33,7 +29,7 @@ public static class WorkflowRegistrationExtension
             return new WorkflowApprovalResumeAgent(workflowAgent);
 
         }).WithSessionStore((sp, _) => sp.GetRequiredService<CosmosAgentSessionStore>(),
-                                       configureIsolation: options => options.AllowMissingIsolationKey = true);
+                    configureIsolation: options => options.AllowMissingIsolationKey = true);
     }
 
 
