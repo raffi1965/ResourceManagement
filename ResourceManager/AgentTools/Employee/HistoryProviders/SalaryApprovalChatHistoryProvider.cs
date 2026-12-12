@@ -23,7 +23,7 @@ public sealed class SalaryApprovalChatHistoryProvider
         this.tenantId = tenantId;
     }
 
-    public ChatHistoryProvider GetWeatherChatHistoryProvider(string userId, string? conversationId = null)
+    public ChatHistoryProvider GetChatHistoryProvider(string userId, string? conversationId = null)
     {
         var cosmosProvider = new CosmosChatHistoryProvider(
             connectionString: cosmosDbConnectionString,
@@ -39,23 +39,6 @@ public sealed class SalaryApprovalChatHistoryProvider
             }
         );
 
-        return new ClientManagedHistoryAuditProvider(cosmosProvider);
-    }
-
-    /// <summary>
-    /// Persists conversation turns to the inner provider without replaying stored messages on top of
-    /// client-managed histories (such as AG-UI, which sends full message history and approval resume payloads).
-    /// </summary>
-    private sealed class ClientManagedHistoryAuditProvider(ChatHistoryProvider inner) : ChatHistoryProvider
-    {
-        protected override ValueTask<IEnumerable<ChatMessage>> InvokingCoreAsync(InvokingContext context, CancellationToken cancellationToken = default)
-        {
-            return new ValueTask<IEnumerable<ChatMessage>>(context.RequestMessages);
-        }
-
-        protected override ValueTask InvokedCoreAsync(InvokedContext context, CancellationToken cancellationToken = default)
-        {
-            return inner.InvokedAsync(context, cancellationToken);
-        }
+        return cosmosProvider;
     }
 }

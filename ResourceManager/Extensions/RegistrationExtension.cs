@@ -21,5 +21,6 @@ public static class RegistrationExtension
         builder.Services.AddSingleton<EmployeeMiddleware>();
 
         services.AddSingleton(_ => new SalaryApprovalChatHistoryProvider(cosmosDbConnectionString, cosmosDbDatabaseName, cosmosDbContainerName, tenantId));
+        services.AddSingleton(_ => new CosmosAgentSessionStore(cosmosDbConnectionString, cosmosDbDatabaseName, cosmosDbContainerName, tenantId));
     }
 }

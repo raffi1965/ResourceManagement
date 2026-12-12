@@ -4,6 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+	<NoWarn>$(NoWarn);MAAI001</NoWarn>
     <UserSecretsId>e4108325-faa5-4397-9ca2-0ef93c1976fc</UserSecretsId>
   </PropertyGroup>
 

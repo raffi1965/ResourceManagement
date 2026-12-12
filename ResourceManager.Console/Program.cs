@@ -12,7 +12,8 @@ var aguiClient = new AGUIChatClient(aguiIChatClientOptions);
 var aiAgent = aguiClient.AsAIAgent(new ChatClientAgentOptions
 {
     Name = "ConsoleSalaryApprover",
-    Description = "You approve salary request for a human"
+    Description = "You approve salary request for a human",
+    UseProvidedChatClientAsIs = true,
 });
 
 var session = await aiAgent.CreateSessionAsync();
@@ -34,6 +35,7 @@ Console.ReadLine();
 static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string threadId, IEnumerable<ChatMessage> messages)
 {
     var pendingApprovals = new List<ToolApprovalRequestContent>();
+    var seenApprovalRequestIds = new HashSet<string>(StringComparer.Ordinal);
     var runOptions = new ChatClientAgentRunOptions(new ChatOptions { ConversationId = threadId });
 
     await foreach (var response in agent.RunStreamingAsync(messages, session, runOptions))
@@ -49,7 +51,7 @@ static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string th
             {
                 Console.Error.WriteLine($"\n[AG-UI Error] {error.ErrorCode}: {error.Message}");
             }
-            else if (content is ToolApprovalRequestContent approvalRequest)
+            else if (content is ToolApprovalRequestContent approvalRequest && seenApprovalRequestIds.Add(approvalRequest.RequestId))
             {
                 pendingApprovals.Add(approvalRequest);
             }
