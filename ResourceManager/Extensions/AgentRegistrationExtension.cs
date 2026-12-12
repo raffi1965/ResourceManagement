@@ -96,6 +96,7 @@ public static class AgentRegistrationExtension
                             "Reginald Fox-Hamilton" -> firstName: "Reginald", lastname: "Fox-Hamilton" (blob "Reginald_Fox-Hamilton.pdf").
                             Do not invent a file name.
                             ReadEmployeeResume returns the extracted text from the employee's PDF resume. Summarize the key details (full name, contact, skills, experience, education) clearly for the user and downstream agents.
+                            Do not approve, deny, or comment on the approval status of any salary raise request—only provide the resume details.
                             If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
                             Use the available tools only.
                             """,
@@ -128,8 +129,10 @@ public static class AgentRegistrationExtension
                     {
                         Instructions =
                             """
-                            You are an summarizer agent.
-                            You summarize responses from previous agents. You do not answer domain questions yourself. You only summarize.
+                            You are a summarizer agent.
+                            You summarize only the employee's resume/profile details from previous agents.
+                            You do not answer domain questions yourself, and you MUST NOT approve, deny, or state any approval status (such as "Approved") for a salary raise request.
+                            Output only the concise employee summary. Don't invent any information.
                             """,
                         Tools = [],
                         MaxOutputTokens = 1000,
@@ -164,6 +167,7 @@ public static class AgentRegistrationExtension
                             Only call ApproveSalary when the conversation clearly identifies an employee and includes their resume details.
                             If the employee or their resume details are missing or unclear, do not call the tool; ask the user for the missing information instead.
                             Never invent or guess employee details, never approve a salary without an explicit request from the user, and NEVER state or imply that a salary request is approved unless you have called ApproveSalary and received its confirmation result.
+                            After ApproveSalary has been called and returns a result, do not output any text or confirmation message—return an empty response.
                             Use the available tools only.
                             """,
                         Tools = [new ApprovalRequiredAIFunction(AIFunctionFactory.Create(employeeTools.ApproveSalary))],
