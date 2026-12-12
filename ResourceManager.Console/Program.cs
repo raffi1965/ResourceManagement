@@ -59,9 +59,12 @@ static async Task StreamTurnAsync(AIAgent agent, AgentSession session, string th
     foreach (var request in pendingApprovals)
     {
         var toolName = (request.ToolCall as FunctionCallContent)?.Name ?? request.ToolCall.CallId;
+        
         Console.Write($"\nApprove tool call '{toolName}'? (y/n): ");
+        
         var answer = Console.ReadLine();
         var approved = string.Equals(answer?.Trim(), "y", StringComparison.OrdinalIgnoreCase);
+
         approvalResponses.Add(request.CreateResponse(approved));
     }
 
