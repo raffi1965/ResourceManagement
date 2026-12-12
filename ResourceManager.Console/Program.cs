@@ -22,10 +22,8 @@ var threadId = Guid.NewGuid().ToString("N");
 Console.WriteLine("Enter a message to send to the agent:");
 
 var userInput = Console.ReadLine();
-if (string.IsNullOrWhiteSpace(userInput))
-{
-    return;
-}
+
+if (string.IsNullOrWhiteSpace(userInput))    return;
 
 await StreamTurnAsync(aiAgent, session, threadId, [new ChatMessage(ChatRole.User, userInput)]);
 
