@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 namespace ResourceManager.AgentTools.Employee.HistoryProviders;
 
 /// <summary>
-/// Persists serialized <see cref="AgentSession"/> state for AG-UI workflow hosts in the same Cosmos DB container as chat history.
+/// Persists serialized <see cref="AgentSession"/> state for AG-UI workflow hosts in Cosmos DB.
 /// </summary>
 public sealed class CosmosAgentSessionStore : AgentSessionStore
 {
