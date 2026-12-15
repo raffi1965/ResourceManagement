@@ -7,6 +7,8 @@ using OpenAI;
 using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee;
 using ResourceManager.AgentTools.Employee.HistoryProviders;
+using ResourceManager.AgentTools.HR;
+using ResourceManager.AgentTools.TechSupport;
 using ResourceManager.Infrastructure;
 
 namespace ResourceManager.Extensions;
@@ -36,7 +38,7 @@ public static class AgentRegistrationExtension
     {
         var agentsEnum = new AgentsEnum();
 
-        builder.AddAIAgent(agentsEnum.TriageAgent, (sp, name) =>
+        builder.AddAIAgent(agentsEnum.RootDispatcherAgent, (sp, name) =>
         {
             var chat = sp.GetRequiredService<IChatClient>();
 
@@ -57,8 +59,33 @@ public static class AgentRegistrationExtension
             );
         });
 
+        builder.AddAIAgent(agentsEnum.TriageAgent, (sp, name) =>
+        {
+            var chat = sp.GetRequiredService<IChatClient>();
+
+            return new ChatClientAgent(
+                chatClient: chat,
+                instructions:
+                    """
+                    You are a manager that decides which agent to run: Tech agent or HR agent 
+                    Analyze the customer’s request and route to the right specialist.                        
+                    Do not attempt to answer domain questions yourself. 
+                    You are only a router.
+                    """,
+                name: name,
+                description: "Routes requests to the correct specialist agent.",
+                tools: [],
+                loggerFactory: sp.GetService<ILoggerFactory>(),
+                services: sp
+            )
+            .AsBuilder()
+            .Build();   
+        });
+
         builder.AddAIAgent(agentsEnum.TechAgent, (sp, name) =>
         {
+            var techSupportTools = sp.GetRequiredService<TechSupportTools>();
+
             var chat = sp.GetRequiredService<IChatClient>();
             return new ChatClientAgent(
                 chatClient: chat,
@@ -69,13 +96,15 @@ public static class AgentRegistrationExtension
                     """,
                 name: name,
                 description: "Handles tech support requests.",
-                tools: [],
+                tools: [..techSupportTools.GetTools()],
                 loggerFactory: sp.GetService<ILoggerFactory>(),
                 services: sp);
         });
 
         builder.AddAIAgent(agentsEnum.HrAgent, (sp, name) =>
         {
+            var hrTools = sp.GetRequiredService<HrTools>();
+
             var chat = sp.GetRequiredService<IChatClient>();
             return new ChatClientAgent(
                 chatClient: chat,
@@ -86,7 +115,7 @@ public static class AgentRegistrationExtension
                     """,
                 name: name,
                 description: "Handles HR requests.",
-                tools: [],
+                tools: [..hrTools.GetTools()],
                 loggerFactory: sp.GetService<ILoggerFactory>(),
                 services: sp);
         });

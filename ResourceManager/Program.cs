@@ -22,7 +22,10 @@ builder.Services.AddProblemDetails();
 AgentRegistrationExtension.RegisterChatClient(builder, builder.Services, configuration);
 AgentRegistrationExtension.RegisterAgents(builder, builder.Services, configuration);
 RegistrationExtension.RegisterTools(builder, builder.Services, configuration);
+
 WorkflowSalaryApprovalExtension.BuildWorkflow(builder, builder.Services, configuration);
+WorkflowTriageHrAndTech.BuildWorkflow(builder, builder.Services, configuration);
+WorkflowRootDispetcher.BuildWorkflow(builder, builder.Services, configuration);
 
 builder.Services.AddDevUI();
 builder.Services.AddOpenAIResponses();

@@ -1,6 +1,8 @@
 using Azure.Storage.Blobs;
 using ResourceManager.AgentTools.Employee;
 using ResourceManager.AgentTools.Employee.HistoryProviders;
+using ResourceManager.AgentTools.HR;
+using ResourceManager.AgentTools.TechSupport;
 using ResourceManager.Infrastructure;
 
 namespace ResourceManager.Extensions;
@@ -17,7 +19,9 @@ public static class RegistrationExtension
         builder.Services.AddHttpClient().AddLogging();
 
         builder.Services.AddSingleton(_ => new BlobServiceClient(connectionString));
-        builder.Services.AddSingleton<EmployeeTools>();
+        builder.Services.AddSingleton<TechSupportTools>();
+        builder.Services.AddSingleton<HrTools>();
+
         builder.Services.AddSingleton<EmployeeMiddleware>();
 
         services.AddSingleton(_ => new SalaryApprovalChatHistoryProvider(cosmosDbConnectionString, cosmosDbDatabaseName, salaryApprovalChatHistoryContainerName, tenantId));
