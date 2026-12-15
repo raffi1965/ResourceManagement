@@ -57,17 +57,35 @@ public static class AgentRegistrationExtension
             );
         });
 
-        builder.AddAIAgent(agentsEnum.VacancyAgent, (sp, name) =>
+        builder.AddAIAgent(agentsEnum.TechAgent, (sp, name) =>
         {
             var chat = sp.GetRequiredService<IChatClient>();
             return new ChatClientAgent(
                 chatClient: chat,
                 instructions:
                     """
-                    You are a job vacancy specialist. 
+                    You are a tech support specialist. 
+                    You reply on quetions related to appliences, software, and hardware.
                     """,
                 name: name,
-                description: "Handles job vacancy requests.",
+                description: "Handles tech support requests.",
+                tools: [],
+                loggerFactory: sp.GetService<ILoggerFactory>(),
+                services: sp);
+        });
+
+        builder.AddAIAgent(agentsEnum.HrAgent, (sp, name) =>
+        {
+            var chat = sp.GetRequiredService<IChatClient>();
+            return new ChatClientAgent(
+                chatClient: chat,
+                instructions:
+                    """
+                    You are a HR specialist. 
+                    You reply on quetions related to people and processes related to human resources.
+                    """,
+                name: name,
+                description: "Handles HR requests.",
                 tools: [],
                 loggerFactory: sp.GetService<ILoggerFactory>(),
                 services: sp);
