@@ -8,6 +8,23 @@ namespace ResourceManager.Extensions;
 
 public static class WorkflowTriageHrAndTech
 {
+    public static void AddWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
+    {
+        var agentsEnum = new AgentsEnum();
+
+        builder.AddWorkflow(agentsEnum.TriageAgent, (sp, name) =>
+        {
+            var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent);
+            var techAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent);
+
+            var workflow = AgentWorkflowBuilder.BuildConcurrent(name, [hrAgent, techAgent]);
+            
+            return workflow;
+        });
+
+    }
+
+
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
         var agentsEnum = new AgentsEnum();
@@ -17,7 +34,7 @@ public static class WorkflowTriageHrAndTech
             var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent);
             var techAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent);
 
-            var workflow = AgentWorkflowBuilder.BuildConcurrent([hrAgent, techAgent]);
+            var workflow = AgentWorkflowBuilder.BuildConcurrent(name, [hrAgent, techAgent]);
 
             var workflowAgent = workflow.AsAIAgent(new WorkflowAgentOptions
             {

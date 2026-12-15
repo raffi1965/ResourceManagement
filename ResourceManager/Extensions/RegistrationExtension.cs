@@ -19,6 +19,7 @@ public static class RegistrationExtension
         builder.Services.AddHttpClient().AddLogging();
 
         builder.Services.AddSingleton(_ => new BlobServiceClient(connectionString));
+        builder.Services.AddSingleton<EmployeeTools>();
         builder.Services.AddSingleton<TechSupportTools>();
         builder.Services.AddSingleton<HrTools>();
 

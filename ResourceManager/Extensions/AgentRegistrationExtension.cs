@@ -93,6 +93,7 @@ public static class AgentRegistrationExtension
                     """
                     You are a tech support specialist. 
                     You reply on quetions related to appliences, software, and hardware.
+                    You use just own tools
                     """,
                 name: name,
                 description: "Handles tech support requests.",
@@ -112,6 +113,7 @@ public static class AgentRegistrationExtension
                     """
                     You are a HR specialist. 
                     You reply on quetions related to people and processes related to human resources.
+                    You use just own tools
                     """,
                 name: name,
                 description: "Handles HR requests.",
