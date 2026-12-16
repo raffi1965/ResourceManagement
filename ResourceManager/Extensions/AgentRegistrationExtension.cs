@@ -62,30 +62,23 @@ public static class AgentRegistrationExtension
 
         builder.AddAIAgent(agentsEnum.TriageAgent, (sp, name) =>
         {
-            var chat = sp.GetRequiredService<IChatClient>();
+            var agentsEnum = new AgentsEnum();
 
-            return new ChatClientAgent(
-                chat,
-                new ChatClientAgentOptions
+            var dispatcherInstructions = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "Triage.md"));
+
+            var chatClient = sp.GetRequiredService<IChatClient>();
+
+            return chatClient.AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = agentsEnum.TriageAgent,
+                ChatOptions = new ChatOptions
                 {
-                    Name = name,
-                    Description = "Routes requests to the correct specialist agent.",
-                    ChatOptions = new ChatOptions
-                    {
-                        Instructions =
-                            """
-                            You are a manager that decides which agent to run: Tech agent or HR agent.
-                            Analyze the customer's request and route to the right specialist.
-                            Set targetAgent to exactly 'hragent' for people/HR/employee topics, or 'tech' for appliances, software and hardware topics.
-                            Do not attempt to answer domain questions yourself.
-                            You are only a router.
-                            """,
-                        ResponseFormat = ChatResponseFormat.ForJsonSchema<TriageDecision>()
-                    }
-                },
-                sp.GetService<ILoggerFactory>(),
-                sp
-            )
+                    Instructions = dispatcherInstructions,
+                    ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema<TriageDecision>(),
+                    Tools = [],
+                    MaxOutputTokens = 100,
+                }
+            })
             .AsBuilder()
             .Build();
         });

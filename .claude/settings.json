@@ -17,7 +17,8 @@
       "Read(//d/AI/**)",
       "Bash(git -C \"d:/AI/SwarmBot\" status)",
       "Bash(gh repo *)",
-      "Bash(cd \"d:/AI/ResourceManager/ResourceManager/AgentTools/Employee\" && sed -i -E 's/^public sealed class /public sealed record /; s/\\\\{ get; set; \\\\}/{ get; init; }/' EmployeeResume.cs && grep -nE \"record|init|set;\" EmployeeResume.cs | head -80)"
+      "Bash(cd \"d:/AI/ResourceManager/ResourceManager/AgentTools/Employee\" && sed -i -E 's/^public sealed class /public sealed record /; s/\\\\{ get; set; \\\\}/{ get; init; }/' EmployeeResume.cs && grep -nE \"record|init|set;\" EmployeeResume.cs | head -80)",
+      "Skill(update-config)"
     ]
   }
 }

@@ -3,7 +3,6 @@ using Microsoft.Agents.AI.Hosting;
 using Microsoft.Agents.AI.Workflows;
 using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee.HistoryProviders;
-using ResourceManager.Models;
 
 namespace ResourceManager.Extensions;
 
@@ -19,17 +18,16 @@ public static class WorkflowTriageHrAndTech
             var hrBinding = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent).BindAsExecutor(new AIAgentHostOptions());
             var techBinding = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent).BindAsExecutor(new AIAgentHostOptions());
 
-            var dispatcher = new TriageDispatcherExecutor("Dispatcher", triageAgent, hrBinding.Id, techBinding.Id);
+            var dispatcher = new TriageDecisionExecutor();
 
             return new WorkflowBuilder(dispatcher)
              .WithName(name)
-             .AddEdge(dispatcher, hrBinding)
-             .AddEdge(dispatcher, techBinding)
+             .AddEdge(dispatcher, hrBinding, condition: dispatcher.GetCondition("HR"))
+             .AddEdge(dispatcher, techBinding, condition: dispatcher.GetCondition("Tech"))
              .WithOutputFrom(hrBinding, techBinding)
              .Build();
         });
     }
-
 
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {

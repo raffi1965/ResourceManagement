@@ -1,28 +1,22 @@
-﻿using Microsoft.Agents.AI;
+using System.Text.Json;
 using Microsoft.Agents.AI.Workflows;
 using Microsoft.Extensions.AI;
 using ResourceManager.Models;
 
 namespace ResourceManager.Extensions;
 
-/// <summary>
-/// Dispatcher: asks the triage agent which specialist should handle the request, then forwards the
-/// user's messages and a <see cref="TurnToken"/> directly to the chosen specialist executor.
-/// </summary>
-public class TriageDispatcherExecutor(string id, AIAgent triageAgent, string hrExecutorId, string techExecutorId)
-    : ChatProtocolExecutor(id, new ChatProtocolExecutorOptions())
+public class TriageDecisionExecutor() : Executor<List<ChatMessage>, TriageDecision>(id: "parse-triage")
 {
-    protected override async ValueTask TakeTurnAsync(List<ChatMessage> messages, IWorkflowContext context, bool? emitEvents, CancellationToken cancellationToken = default)
+    public override ValueTask<TriageDecision> HandleAsync(List<ChatMessage> messages, IWorkflowContext context, CancellationToken cancellationToken = default)
     {
-        var response = await triageAgent.RunAsync<TriageDecision>(messages, cancellationToken: cancellationToken);
-        var decision = response.Result
-            ?? throw new InvalidOperationException("Triage agent did not return a valid routing decision.");
+        var json = messages.LastOrDefault(m => m.Role == ChatRole.Assistant)?.Text;
 
-        var targetId = string.Equals(decision.TargetAgent?.Trim(), "hragent", StringComparison.OrdinalIgnoreCase)
-            ? hrExecutorId
-            : techExecutorId; // default route
+        var decision = JsonSerializer.Deserialize<TriageDecision>(json!);
 
-        await context.SendMessageAsync(messages, targetId, cancellationToken);
-        await context.SendMessageAsync(new TurnToken(emitEvents: true), targetId, cancellationToken);
+        return ValueTask.FromResult(decision!);
     }
+
+    public Func<object?, bool> GetCondition(string expectedResult) =>
+                                detectionResult => detectionResult is TriageDecision result &&
+                                string.Equals(result.TargetAgent?.Trim(), expectedResult, StringComparison.OrdinalIgnoreCase);
 }
