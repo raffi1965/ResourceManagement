@@ -5,7 +5,7 @@ namespace ResourceManager.Models;
 
 public class TriageDecision
 {
-    [property: Description("The target agent to route to: 'hragent' or 'tech'")]
+    [property: Description("The target agent to route to: 'hr' or 'tech'")]
     [property: JsonPropertyName("targetAgent")]
     public required string TargetAgent { get; set; }
 

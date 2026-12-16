@@ -14,18 +14,24 @@ public static class WorkflowTriageHrAndTech
 
         builder.AddWorkflow(agentsEnum.Workflow_TriageRouting, (sp, name) =>
         {
-            var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TriageAgent);
-            var hrBinding = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent).BindAsExecutor(new AIAgentHostOptions());
-            var techBinding = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent).BindAsExecutor(new AIAgentHostOptions());
+            var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TriageAgent).BindAsExecutor(new AIAgentHostOptions
+            {
+                ForwardIncomingMessages = false,
+            });
 
-            var dispatcher = new TriageDecisionExecutor();
+            var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent).BindAsExecutor(new AIAgentHostOptions());
+            var techAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent).BindAsExecutor(new AIAgentHostOptions());
 
-            return new WorkflowBuilder(dispatcher)
-             .WithName(name)
-             .AddEdge(dispatcher, hrBinding, condition: dispatcher.GetCondition("HR"))
-             .AddEdge(dispatcher, techBinding, condition: dispatcher.GetCondition("Tech"))
-             .WithOutputFrom(hrBinding, techBinding)
-             .Build();
+            var dispatcherExecutor = new TriageDecisionExecutor(hrAgent.Id, techAgent.Id);
+
+            // The dispatcher picks the target itself (SendMessageAsync with targetId), so the edges are unconditional.
+            return new WorkflowBuilder(triageAgent)
+                            .WithName(name)
+                            .AddEdge(triageAgent, dispatcherExecutor)
+                            .AddEdge(dispatcherExecutor, hrAgent)
+                            .AddEdge(dispatcherExecutor, techAgent)
+                            .WithOutputFrom(hrAgent, techAgent)
+                            .Build();
         });
     }
 
