@@ -10,6 +10,7 @@ using ResourceManager.AgentTools.Employee.HistoryProviders;
 using ResourceManager.AgentTools.HR;
 using ResourceManager.AgentTools.TechSupport;
 using ResourceManager.Infrastructure;
+using ResourceManager.Models;
 
 namespace ResourceManager.Extensions;
 
@@ -64,22 +65,29 @@ public static class AgentRegistrationExtension
             var chat = sp.GetRequiredService<IChatClient>();
 
             return new ChatClientAgent(
-                chatClient: chat,
-                instructions:
-                    """
-                    You are a manager that decides which agent to run: Tech agent or HR agent 
-                    Analyze the customer’s request and route to the right specialist.                        
-                    Do not attempt to answer domain questions yourself. 
-                    You are only a router.
-                    """,
-                name: name,
-                description: "Routes requests to the correct specialist agent.",
-                tools: [],
-                loggerFactory: sp.GetService<ILoggerFactory>(),
-                services: sp
+                chat,
+                new ChatClientAgentOptions
+                {
+                    Name = name,
+                    Description = "Routes requests to the correct specialist agent.",
+                    ChatOptions = new ChatOptions
+                    {
+                        Instructions =
+                            """
+                            You are a manager that decides which agent to run: Tech agent or HR agent.
+                            Analyze the customer's request and route to the right specialist.
+                            Set targetAgent to exactly 'hragent' for people/HR/employee topics, or 'tech' for appliances, software and hardware topics.
+                            Do not attempt to answer domain questions yourself.
+                            You are only a router.
+                            """,
+                        ResponseFormat = ChatResponseFormat.ForJsonSchema<TriageDecision>()
+                    }
+                },
+                sp.GetService<ILoggerFactory>(),
+                sp
             )
             .AsBuilder()
-            .Build();   
+            .Build();
         });
 
         builder.AddAIAgent(agentsEnum.TechAgent, (sp, name) =>

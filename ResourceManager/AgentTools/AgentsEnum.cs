@@ -12,6 +12,8 @@ public struct AgentsEnum
 
     public string Workflow_TriageAgent => "Workflow_TriageAgent";
 
+    public string Workflow_TriageRouting => "Workflow_TriageRouting";
+
     public string TechAgent => "TechAgent";
     public string HrAgent => "HrAgent";
 }
