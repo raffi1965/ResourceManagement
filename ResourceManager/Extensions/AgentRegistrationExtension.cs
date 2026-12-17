@@ -19,7 +19,7 @@ public static class AgentRegistrationExtension
     public static void RegisterChatClient(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {
         (var azureOpernAiKey, Uri chatCompletionEndpoint, var deployedModel, var embeddingModel, var tenantId) = AzureAiOptions.GetAzureAIOptions(configuration);
-        
+
         builder.Services.AddSingleton(_ => new OpenAIClient(
                                 new ApiKeyCredential(azureOpernAiKey),
                                 new OpenAIClientOptions
@@ -60,7 +60,7 @@ public static class AgentRegistrationExtension
             );
         });
 
-        builder.AddAIAgent(agentsEnum.TriageAgent, (sp, name) =>
+        builder.AddAIAgent(agentsEnum.DepartmentAgent, (sp, name) =>
         {
             var agentsEnum = new AgentsEnum();
 
@@ -70,7 +70,7 @@ public static class AgentRegistrationExtension
 
             return chatClient.AsAIAgent(new ChatClientAgentOptions
             {
-                Name = agentsEnum.TriageAgent,
+                Name = agentsEnum.DepartmentAgent,
                 ChatOptions = new ChatOptions
                 {
                     Instructions = dispatcherInstructions,
@@ -98,7 +98,7 @@ public static class AgentRegistrationExtension
                     """,
                 name: name,
                 description: "Handles tech support requests.",
-                tools: [..techSupportTools.GetTools()],
+                tools: [.. techSupportTools.GetTools()],
                 loggerFactory: sp.GetService<ILoggerFactory>(),
                 services: sp);
         });
@@ -118,7 +118,7 @@ public static class AgentRegistrationExtension
                     """,
                 name: name,
                 description: "Handles HR requests.",
-                tools: [..hrTools.GetTools()],
+                tools: [.. hrTools.GetTools()],
                 loggerFactory: sp.GetService<ILoggerFactory>(),
                 services: sp);
         });
@@ -234,6 +234,6 @@ public static class AgentRegistrationExtension
                 .AsBuilder()
                 .Build();
         });
-       
+
     }
 }

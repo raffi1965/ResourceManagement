@@ -3,7 +3,7 @@ using Microsoft.Agents.AI.Workflows;
 using Microsoft.Extensions.AI;
 using ResourceManager.Models;
 
-namespace ResourceManager.Extensions;
+namespace ResourceManager.Executors;
 
 /// <summary>
 /// Parses the triage agent's JSON decision and sends the request (plus a <see cref="TurnToken"/>, which agent

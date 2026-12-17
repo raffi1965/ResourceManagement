@@ -3,7 +3,7 @@
 public struct AgentsEnum
 {
     public string RootDispatcherAgent => "RootDispatcherAgent";
-    public string TriageAgent => "TriageAgent";
+    public string DepartmentAgent => "DepartmentAgent";
     public string EmployeeAgent => "EmployeeAgent";
     public string SummariserAgent => "SummariserAgent";
     public string SalaryApproverAgent => "SalaryApproverAgent";

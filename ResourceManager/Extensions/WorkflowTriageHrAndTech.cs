@@ -3,6 +3,7 @@ using Microsoft.Agents.AI.Hosting;
 using Microsoft.Agents.AI.Workflows;
 using ResourceManager.AgentTools;
 using ResourceManager.AgentTools.Employee.HistoryProviders;
+using ResourceManager.Executors;
 
 namespace ResourceManager.Extensions;
 
@@ -14,7 +15,7 @@ public static class WorkflowTriageHrAndTech
 
         builder.AddWorkflow(agentsEnum.Workflow_TriageRouting, (sp, name) =>
         {
-            var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TriageAgent).BindAsExecutor(new AIAgentHostOptions
+            var triageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.DepartmentAgent).BindAsExecutor(new AIAgentHostOptions
             {
                 ForwardIncomingMessages = false,
             });
