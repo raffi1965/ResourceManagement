@@ -22,6 +22,7 @@ public static class WorkflowTriageHrAndTech
             var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent).BindAsExecutor(new AIAgentHostOptions());
             var techAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent).BindAsExecutor(new AIAgentHostOptions());
 
+            var finalResponse = new FinalResponseExecutor();
             var dispatcherExecutor = new TriageDecisionExecutor(hrAgent.Id, techAgent.Id);
 
             // The dispatcher picks the target itself (SendMessageAsync with targetId), so the edges are unconditional.
@@ -30,7 +31,9 @@ public static class WorkflowTriageHrAndTech
                             .AddEdge(triageAgent, dispatcherExecutor)
                             .AddEdge(dispatcherExecutor, hrAgent)
                             .AddEdge(dispatcherExecutor, techAgent)
-                            .WithOutputFrom(hrAgent, techAgent)
+                            .AddEdge(hrAgent, finalResponse)
+                            .AddEdge(techAgent, finalResponse)
+                            .WithOutputFrom(finalResponse)
                             .Build();
         });
     }
