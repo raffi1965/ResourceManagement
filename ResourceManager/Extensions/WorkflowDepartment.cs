@@ -26,7 +26,6 @@ public static class WorkflowDepartment
             var departmentExecutor = new DepartmentExecutor(hrAgent.Id, techAgent.Id);
             var agentResponse = new AgentResponseExecutor();
 
-            // The dispatcher picks the target itself (SendMessageAsync with targetId), so the edges are unconditional.
             return new WorkflowBuilder(departmentAgent)
                             .WithName(name)
                             .AddEdge(departmentAgent, departmentExecutor)
