@@ -7,7 +7,7 @@ using ResourceManager.Executors;
 
 namespace ResourceManager.Extensions;
 
-public static class WorkflowDepartment
+public static class WorkflowDepartmentExtension
 {
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {

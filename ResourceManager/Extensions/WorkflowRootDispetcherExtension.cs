@@ -6,7 +6,7 @@ using ResourceManager.AgentTools.Employee.HistoryProviders;
 
 namespace ResourceManager.Extensions;
 
-public static class WorkflowRootDispetcher
+public static class WorkflowRootDispetcherExtension
 {
     public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
     {

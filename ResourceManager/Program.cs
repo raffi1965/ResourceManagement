@@ -25,7 +25,7 @@ RegistrationExtension.RegisterTools(builder, builder.Services, configuration);
 
 WorkflowSalaryApprovalExtension.BuildWorkflow(builder, builder.Services, configuration);
 
-WorkflowDepartment.BuildWorkflow(builder, builder.Services, configuration);
+WorkflowDepartmentExtension.BuildWorkflow(builder, builder.Services, configuration);
 
 
 //WorkflowTriageHrAndTech.BuildWorkflow(builder, builder.Services, configuration);
