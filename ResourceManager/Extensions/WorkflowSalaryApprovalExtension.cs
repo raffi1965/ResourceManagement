@@ -33,8 +33,6 @@ public static class WorkflowSalaryApprovalExtension
                     configureIsolation: options => options.AllowMissingIsolationKey = true);
     }
 
-
-
     /// <summary>
     /// Adapts AG-UI tool-approval resume payloads for a checkpointed workflow agent.
     /// AG-UI sends the full prior conversation history alongside the decoded <see cref="Microsoft.Extensions.AI.ToolApprovalResponseContent"/>;
@@ -53,6 +51,17 @@ public static class WorkflowSalaryApprovalExtension
             return base.RunCoreAsync(prepared, session, options, cancellationToken);
         }
 
+        protected override IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(
+            IEnumerable<ChatMessage> messages,
+            AgentSession? session = null,
+            AgentRunOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            var prepared = PrepareForApprovalResume(messages, session);
+
+            return base.RunCoreStreamingAsync(prepared, session, options, cancellationToken);
+        }
+
         private static IEnumerable<ChatMessage> PrepareForApprovalResume(IEnumerable<ChatMessage> messages, AgentSession? session)
         {
             var messageList = messages as IList<ChatMessage> ?? [.. messages];
@@ -68,18 +77,5 @@ public static class WorkflowSalaryApprovalExtension
 
             return [new ChatMessage(ChatRole.User, approvalResponses)];
         }
-
-        protected override IAsyncEnumerable<AgentResponseUpdate> RunCoreStreamingAsync(
-            IEnumerable<ChatMessage> messages,
-            AgentSession? session = null,
-            AgentRunOptions? options = null,
-            CancellationToken cancellationToken = default)
-        {
-            var prepared = PrepareForApprovalResume(messages, session);
-
-            return base.RunCoreStreamingAsync(prepared, session, options, cancellationToken);
-        }
-
-     
     }
 }
