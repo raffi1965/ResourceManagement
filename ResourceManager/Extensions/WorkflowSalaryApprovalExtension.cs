@@ -41,7 +41,7 @@ public static class WorkflowSalaryApprovalExtension
     /// forwarding only the approval responses and preparing checkpoint recovery resumes the paused agent
     /// without re-running upstream workflow agents or triggering a duplicate approval prompt.
     /// </summary>
-    private sealed class WorkflowApprovalResumeAgent(AIAgent innerAgent) : DelegatingAIAgent(innerAgent)
+    internal sealed class WorkflowApprovalResumeAgent(AIAgent innerAgent) : DelegatingAIAgent(innerAgent)
     {
         protected override Task<AgentResponse> RunCoreAsync(
             IEnumerable<ChatMessage> messages,

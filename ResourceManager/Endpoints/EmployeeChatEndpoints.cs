@@ -51,6 +51,14 @@ public static class EmployeeChatEndpoints
             return agent;
         });
 
+        app.MapAGUIServer("/agui/workflow-root-dispatcher", (httpContext) =>
+        {
+            var agentsEnum = new AgentsEnum();
+            var agent = httpContext.RequestServices.GetRequiredKeyedService<AIAgent>(agentsEnum.RootDispatcherAgent);
+
+            return agent;
+        });
+
         return app;
     }
 }

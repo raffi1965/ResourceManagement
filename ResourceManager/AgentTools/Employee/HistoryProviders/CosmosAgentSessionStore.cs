@@ -55,7 +55,17 @@ public sealed class CosmosAgentSessionStore : AgentSessionStore
             SessionState = serialized.GetRawText(),
         };
 
-        await _container.UpsertItemAsync(document, partitionKey, cancellationToken: cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _container.UpsertItemAsync(document, partitionKey, cancellationToken: cancellationToken).ConfigureAwait(false);
+        }
+        catch (CosmosException ex)
+        {
+            // The default exception view hides the real cause; surface status/sub-status and the service message.
+            throw new InvalidOperationException(
+                $"Cosmos upsert failed for document '{documentId}': {(int)ex.StatusCode} {ex.StatusCode} (sub-status {ex.SubStatusCode}). {ex.Message}",
+                ex);
+        }
     }
 
     public override async ValueTask<AgentSession?> GetSessionAsync(

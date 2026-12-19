@@ -1,4 +1,4 @@
-﻿using System.ClientModel;
+using System.ClientModel;
 using System.ClientModel.Primitives;
 using Microsoft.Agents.AI;
 using Microsoft.Agents.AI.Hosting;
@@ -39,32 +39,30 @@ public static class AgentRegistrationExtension
     {
         var agentsEnum = new AgentsEnum();
 
-        builder.AddAIAgent(agentsEnum.RootDispatcherAgent, (sp, name) =>
+        builder.AddAIAgent(agentsEnum.RootClassifierAgent, (sp, name) =>
         {
-            var chat = sp.GetRequiredService<IChatClient>();
+            var instructions = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "RootDispatcher.md"));
 
-            return new ChatClientAgent(
-                chatClient: chat,
-                instructions:
-                    """
-                    You are a routing manager.
-                    Analyze the customer’s request and route to the right specialist.                        
-                    Do not attempt to answer domain questions yourself. You are only a router.
-                    Keep your response to 1-2 sentences.
-                    """,
-                name: name,
-                description: "Routes requests to the correct specialist agent.",
-                tools: [],
-                loggerFactory: sp.GetService<ILoggerFactory>(),
-                services: sp
-            );
+            return sp.GetRequiredService<IChatClient>().AsAIAgent(new ChatClientAgentOptions
+            {
+                Name = name,
+                ChatOptions = new ChatOptions
+                {
+                    Instructions = instructions,
+                    ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema<RootDispatcherDecision>(),
+                    Tools = [],
+                    MaxOutputTokens = 150,
+                }
+            })
+            .AsBuilder()
+            .Build();
         });
 
         builder.AddAIAgent(agentsEnum.DepartmentAgent, (sp, name) =>
         {
             var agentsEnum = new AgentsEnum();
 
-            var dispatcherInstructions = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "Triage.md"));
+            var dispatcherInstructions = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Prompts", "Department.md"));
 
             var chatClient = sp.GetRequiredService<IChatClient>();
 
@@ -114,6 +112,8 @@ public static class AgentRegistrationExtension
                     """
                     You are a HR specialist. 
                     You reply on quetions related to people and processes related to human resources.
+                    For headcount questions call GetDepartmentHeadcount with the department name; if the user gave no department, call ListDepartments and present the results (or ask which department they mean).
+                    Never claim the HR system is unavailable or under maintenance; answer from your tools.
                     You use just own tools
                     """,
                 name: name,
@@ -147,6 +147,7 @@ public static class AgentRegistrationExtension
                             Do not invent a file name.
                             ReadEmployeeResume returns the extracted text from the employee's PDF resume. Summarize the key details (full name, contact, skills, experience, education) clearly for the user and downstream agents.
                             Do not approve, deny, or comment on the approval status of any salary raise request—only provide the resume details.
+                            Never write phrases such as "I can't approve" or mention approval at all. Refer to the employee by name or with neutral wording (they/the employee); never guess gender.
                             If the tool returns null, say nobody matched and list available names from ListEmployeePdfs when helpful.
                             Use the available tools only.
                             """,
@@ -183,6 +184,7 @@ public static class AgentRegistrationExtension
                             You summarize only the employee's resume/profile details from previous agents.
                             You do not answer domain questions yourself, and you MUST NOT approve, deny, or state any approval status (such as "Approved") for a salary raise request.
                             Output only the concise employee summary. Don't invent any information.
+                            Refer to the employee by name or with neutral wording (they/the employee); never guess gender or use he/she.
                             """,
                         Tools = [],
                         MaxOutputTokens = 1000,

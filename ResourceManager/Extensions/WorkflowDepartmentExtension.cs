@@ -18,6 +18,8 @@ public static class WorkflowDepartmentExtension
             var departmentAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.DepartmentAgent).BindAsExecutor(new AIAgentHostOptions
             {
                 ForwardIncomingMessages = false,
+                EmitAgentUpdateEvents = false,
+                EmitAgentResponseEvents = false,
             });
 
             var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent).BindAsExecutor(new AIAgentHostOptions());
@@ -37,28 +39,5 @@ public static class WorkflowDepartmentExtension
                             .Build();
         });
     }
-
-    // public static void BuildWorkflow(WebApplicationBuilder builder, IServiceCollection services, IConfiguration configuration)
-    // {
-    //     var agentsEnum = new AgentsEnum();
-
-    //     builder.AddAIAgent(agentsEnum.Workflow_DepartmentRouting, (sp, name) =>
-    //     {
-    //         var hrAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.HrAgent);
-    //         var techAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.TechAgent);
-
-    //         var workflow = AgentWorkflowBuilder.BuildConcurrent(name, [hrAgent, techAgent]);
-
-    //         var workflowAgent = workflow.AsAIAgent(new WorkflowAgentOptions
-    //         {
-    //             Name = name,
-    //             Description = "Concurrent triage workflow to route to HR or Tech agents."
-    //         });
-
-    //         return workflowAgent;
-
-    //     }).WithSessionStore((sp, _) => sp.GetRequiredService<CosmosAgentSessionStore>(),
-    //                 configureIsolation: options => options.AllowMissingIsolationKey = true);
-    // }
 
 }
