@@ -8,8 +8,6 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var activitySource = new ActivitySource("ResourceManagementActivitySource");
-
 var configuration = builder.Configuration
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
     .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
@@ -28,8 +26,6 @@ WorkflowSalaryApprovalExtension.BuildWorkflow(builder, builder.Services, configu
 WorkflowDepartmentExtension.BuildWorkflow(builder, builder.Services, configuration);
 
 
-//WorkflowTriageHrAndTech.BuildWorkflow(builder, builder.Services, configuration);
-//WorkflowRootDispetcher.BuildWorkflow(builder, builder.Services, configuration);
 
 builder.Services.AddDevUI();
 builder.Services.AddOpenAIResponses();
