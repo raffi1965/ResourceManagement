@@ -8,8 +8,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var configuration = builder.Configuration
-    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+var configuration = builder
+    .Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
     .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
     .AddEnvironmentVariables()
     .Build();
@@ -22,9 +22,8 @@ AgentRegistrationExtension.RegisterAgents(builder, builder.Services, configurati
 RegistrationExtension.RegisterTools(builder, builder.Services, configuration);
 
 WorkflowSalaryApprovalExtension.BuildWorkflow(builder, builder.Services, configuration);
-
 WorkflowDepartmentExtension.BuildWorkflow(builder, builder.Services, configuration);
-
+WorkflowRootDispatcherExtension.BuildWorkflow(builder);
 
 
 builder.Services.AddDevUI();
