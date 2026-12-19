@@ -74,7 +74,7 @@ public static class AgentRegistrationExtension
                 ChatOptions = new ChatOptions
                 {
                     Instructions = dispatcherInstructions,
-                    ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema<TriageDecision>(),
+                    ResponseFormat = Microsoft.Extensions.AI.ChatResponseFormat.ForJsonSchema<DepartmentDecision>(),
                     Tools = [],
                     MaxOutputTokens = 100,
                 }

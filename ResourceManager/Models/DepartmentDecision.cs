@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace ResourceManager.Models;
 
-public class TriageDecision
+public class DepartmentDecision
 {
     [property: Description("The target agent to route to: 'hr' or 'tech'")]
     [property: JsonPropertyName("targetAgent")]

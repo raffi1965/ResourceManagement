@@ -15,7 +15,7 @@ public static class WorkflowRootDispetcher
         builder.AddAIAgent(agentsEnum.RootDispatcherAgent, (sp, name) =>
         {
             var workflowSalaryApprovalAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.Workflow_SalaryApproval);
-            var workflowTriageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.Workflow_TriageAgent);
+            var workflowTriageAgent = sp.GetRequiredKeyedService<AIAgent>(agentsEnum.Workflow_DepartmentRouting);
 
             var workflow = AgentWorkflowBuilder.BuildConcurrent([workflowSalaryApprovalAgent, workflowTriageAgent]);
 
